@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,13 +23,18 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.example.TibiaTools.domain.model.SpellDetail
 import com.example.TibiaTools.domain.model.SpellInfoData
 import com.example.TibiaTools.presentation.components.ErrorMessage
@@ -91,15 +97,36 @@ fun SpellProfileScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     val info = spell?.spellInformation
 
-                    Text(
-                        text = spell?.name ?: "Chained Penance",
-                        style = MaterialTheme.typography.displayMediumEmphasized.copy(
-                            fontSize = 32.sp,
-                            fontWeight = FontWeight.ExtraBold
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                    // Header con la imagen a la izquierda y el nombre de la magia
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        if (spell != null && spell.imageUrl.isNotBlank()) {
+                            AsyncImage(
+                                model = spell.imageUrl,
+                                contentDescription = spell.name,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.size(56.dp)
+                            )
+                        }
 
+                        Text(
+                            text = spell?.name ?: "Chained Penance",
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.ExtraBold,
+                                platformStyle = PlatformTextStyle(includeFontPadding = false)
+                            ),
+                            color = MaterialTheme.colorScheme.onBackground,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    // Tarjeta principal de palabras / fórmula
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(28.dp),
@@ -149,6 +176,7 @@ fun SpellProfileScreen(
                         }
                     }
 
+                    // Cuadrícula de estadísticas (2 filas x 3 columnas)
                     Column(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
@@ -195,7 +223,7 @@ fun SpellProfileScreen(
                         }
                     }
 
-
+                    // Sección de Vocaciones
                     Column(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -302,6 +330,7 @@ fun SpellProfileScreenPreview() {
             state = ViewModelSpell.UIState.Success(
                 data = SpellDetail(
                     name = "Chained Penance",
+                    imageUrl = "https://static.tibia.com/images/library/lighthealing.png",
                     spellInformation = SpellInfoData(
                         formula = "exori med pug",
                         level = "70",
@@ -328,8 +357,9 @@ fun SpellProfileScreenDarkPreview() {
             state = ViewModelSpell.UIState.Success(
                 data = SpellDetail(
                     name = "Chained Penance",
+                    imageUrl = "https://static.tibia.com/images/library/lighthealing.png",
                     spellInformation = SpellInfoData(
-                        formula = "exori med pug",
+                        formula = "exori meduv pug",
                         level = "70",
                         mana = "180",
                         cooldownAlone = 4,
