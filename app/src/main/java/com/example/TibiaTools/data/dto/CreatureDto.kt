@@ -22,7 +22,11 @@ data class CreaturesResponseDto(
 data class CreatureInformationResponseDto(
     @SerializedName("creature")
     @SerialName("creature")
-    val creature: CreatureDetailDto? = null
+    val creature: CreatureDetailDto? = null,
+
+    @SerializedName("information")
+    @SerialName("information")
+    val information: InformationDto? = null
 )
 
 @Keep
@@ -98,19 +102,55 @@ data class CreatureDetailDto(
 
     @SerializedName("loot_list")
     @SerialName("loot_list")
-    val lootList: List<String> = emptyList(),
+    val lootList: List<String>? = null,
 
     @SerializedName("immune")
     @SerialName("immune")
-    val immune: List<String> = emptyList(),
+    val immune: List<String>? = null,
 
     @SerializedName("strong")
     @SerialName("strong")
-    val strong: List<String> = emptyList(),
+    val strong: List<String>? = null,
 
     @SerializedName("weakness")
     @SerialName("weakness")
-    val weakness: List<String> = emptyList()
+    val weakness: List<String>? = null,
+
+    @SerializedName("healed")
+    @SerialName("healed")
+    val healed: List<String>? = null,
+
+    @SerializedName("be_paralysed")
+    @SerialName("be_paralysed")
+    val beParalysed: Boolean = false,
+
+    @SerializedName("be_summoned")
+    @SerialName("be_summoned")
+    val beSummoned: Boolean = false,
+
+    @SerializedName("summoned_mana")
+    @SerialName("summoned_mana")
+    val summonedMana: Int = 0,
+
+    @SerializedName("be_convinced")
+    @SerialName("be_convinced")
+    val beConvinced: Boolean = false,
+
+    @SerializedName("convinced_mana")
+    @SerialName("convinced_mana")
+    val convincedMana: Int = 0,
+
+    @SerializedName("see_invisible")
+    @SerialName("see_invisible")
+    val seeInvisible: Boolean = false,
+
+    @SerializedName("is_lootable")
+    @SerialName("is_lootable")
+    val isLootable: Boolean = false,
+
+    @SerializedName("featured")
+    @SerialName("featured")
+    val featured: Boolean = false
 )
 
 @Keep

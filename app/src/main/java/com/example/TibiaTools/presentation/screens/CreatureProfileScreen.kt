@@ -1,5 +1,6 @@
 package com.example.TibiaTools.presentation.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +57,7 @@ fun CreatureProfileScreen(
     race: String,
     viewModel: ViewModelCreature = koinViewModel()
 ){
+    Log.i("CreatureProfileScreen", "Race: $race")
     LaunchedEffect(race) {
         viewModel.setCreature(creatureRace = race)
     }
@@ -85,6 +87,7 @@ fun CreatureProfileScreen(
                 Loader()
             }
             is ViewModelCreature.UIState.Error -> {
+                Log.i("CreatureProfileScreen", "Race: ${state.e}")
                 ErrorMessage(
                     modifier = Modifier.fillMaxSize().padding(innerPadding),
                     onRetry = onRetry

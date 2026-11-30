@@ -1,5 +1,6 @@
 package com.example.TibiaTools.presentation.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -57,7 +58,8 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     viewmodelCreatures: ViewModelCreatures = koinViewModel(),
     viewModelSpells: ViewModelSpells = koinViewModel(),
-    onSpell: (id: String) -> Unit= {}
+    onSpell: (id: String) -> Unit= {},
+    onCreature: (race: String) -> Unit= {}
 ){
     val creatures = viewmodelCreatures.creature.collectAsStateWithLifecycle()
     val spells = viewModelSpells.spells.collectAsStateWithLifecycle()
@@ -71,7 +73,8 @@ fun LibraryScreen(
         onSelectCategory = {
             viewModelSpells.setFilterType(it)
         },
-        onSpell = onSpell
+        onSpell = onSpell,
+        onCreature = onCreature
     )
 }
 
@@ -83,7 +86,8 @@ fun LibraryScreen(
     creatures: ViewModelCreatures.UIState,
     spells: ViewModelSpells.UIState,
     onSelectCategory: (option: String) -> Unit = {},
-    onSpell: (id: String) -> Unit= {}
+    onSpell: (id: String) -> Unit= {},
+    onCreature: (race: String) -> Unit= {}
 ) {
     Scaffold(
         modifier = modifier,
@@ -172,7 +176,9 @@ fun LibraryScreen(
                                 countCreatures = it.creature_list.size
                                 items(items = it.creature_list) { creature->
                                     NormalMonsterCard(
-                                        modifier = Modifier.padding(bottom = 8.dp),
+                                        modifier = Modifier.padding(bottom = 8.dp).clickable(onClick = {
+                                            onCreature(creature.race)
+                                        }),
                                         description = creature.name,
                                         url = creature.imageUrl
                                     )

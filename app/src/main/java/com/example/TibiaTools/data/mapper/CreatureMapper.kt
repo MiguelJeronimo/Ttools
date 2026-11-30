@@ -23,7 +23,8 @@ fun CreaturesResponseDto.toDomain(): CreaturesResponse = CreaturesResponse(
 )
 
 fun CreatureInformationResponseDto.toDomain(): CreatureInformationResponse = CreatureInformationResponse(
-    creature = creature?.toDomain()
+    creature = creature?.toDomain(),
+    information = information?.toDomain()
 )
 
 fun BoostableBossesResponseDto.toDomain(): BoostableBossesResponse = BoostableBossesResponse(
@@ -50,10 +51,19 @@ fun CreatureDetailDto.toDomain(): CreatureDetail = CreatureDetail(
     behaviour = behaviour.orEmpty(),
     hitpoints = hitpoints.orEmpty(),
     experiencePoints = experiencePoints.orEmpty(),
-    lootList = lootList,
-    immune = immune,
-    strong = strong,
-    weakness = weakness
+    lootList = lootList?: emptyList(),
+    immune = immune?:emptyList(),
+    strong = strong ?: emptyList(),
+    weakness = weakness?: emptyList(),
+    healed = healed ?: emptyList(),
+    beParalysed = beParalysed,
+    beSummoned = beSummoned,
+    summonedMana = summonedMana,
+    beConvinced = beConvinced,
+    convincedMana = convincedMana,
+    seeInvisible = seeInvisible,
+    isLootable = isLootable,
+    featured = featured
 )
 
 fun BoostableBossesDataDto.toDomain(): BoostableBossesData = BoostableBossesData(

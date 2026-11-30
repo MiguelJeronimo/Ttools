@@ -43,6 +43,7 @@ import com.example.TibiaTools.presentation.components.MainBottonBar
 import com.example.TibiaTools.presentation.components.MainDrawerMenu
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
+import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
 import com.example.TibiaTools.presentation.screens.HighScoresScreen
 import com.example.TibiaTools.presentation.screens.HomeScreen
 import com.example.TibiaTools.presentation.screens.LibraryScreen
@@ -205,6 +206,9 @@ fun MainScreen() {
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 onSpell = {
                                     backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
+                                },
+                                onCreature = {
+                                    backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                 }
                             )
                         }
@@ -214,6 +218,13 @@ fun MainScreen() {
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 id = keyScreen.spellId,
 
+                            )
+                        }
+
+                        is HomeRoutes.CreatureProfile -> NavEntry(keyScreen){
+                            CreatureProfileScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                race = keyScreen.name
                             )
                         }
                         else -> error("Unknown screen: $keyScreen")

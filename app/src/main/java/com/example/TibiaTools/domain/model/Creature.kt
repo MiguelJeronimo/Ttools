@@ -6,7 +6,8 @@ data class CreaturesResponse(
 )
 
 data class CreatureInformationResponse(
-    val creature: CreatureDetail? = null
+    val creature: CreatureDetail? = null,
+    val information: InformationInfo? = null
 )
 
 data class BoostableBossesResponse(
@@ -45,7 +46,16 @@ data class CreatureDetail(
     val lootList: List<String> = emptyList(),
     val immune: List<String> = emptyList(),
     val strong: List<String> = emptyList(),
-    val weakness: List<String> = emptyList()
+    val weakness: List<String> = emptyList(),
+    val healed: List<String> = emptyList(),
+    val beParalysed: Boolean = false,
+    val beSummoned: Boolean = false,
+    val summonedMana: Int = 0,
+    val beConvinced: Boolean = false,
+    val convincedMana: Int = 0,
+    val seeInvisible: Boolean = false,
+    val isLootable: Boolean = false,
+    val featured: Boolean = false
 ) {
     val image_url: String get() = imageUrl
     val experience_points: String get() = experiencePoints
