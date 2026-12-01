@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBackIosNew
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.YoutubeSearchedFor
 import androidx.compose.material3.DrawerValue
@@ -41,6 +42,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.example.TibiaTools.presentation.components.MainBottonBar
 import com.example.TibiaTools.presentation.components.MainDrawerMenu
+import com.example.TibiaTools.presentation.routes.AppRoute
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
 import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
@@ -54,7 +56,6 @@ import com.example.TibiaTools.utils.ex.back
 import com.example.TibiaTools.utils.ex.navigateTo
 import kotlinx.coroutines.launch
 
-
 private val FadeUpEasing = CubicBezierEasing(0.2f, 0.9f, 0.3f, 1.1f)
 
 private fun fadeInUp(offsetPx: Int): ContentTransform =
@@ -67,59 +68,64 @@ private fun fadeInUp(offsetPx: Int): ContentTransform =
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MainScreen() {
-    val backStack = rememberNavBackStack(HomeRoutes.Home)
+    val backStack = rememberNavBackStack(HomeRoutes.Home())
     val expressiveScheme = MotionScheme.expressive()
 
     val scope = rememberCoroutineScope()
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
 
+    val currentRoute = backStack.toList().lastOrNull() as? AppRoute
+    val isVisibleBottonBar = currentRoute?.showBottomBar == true
+
     MainDrawerMenu(
         drawerState = drawerState,
         onBlessClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools)
+            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
         },
         onSharedExperienceClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools)
+            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
         },
         onStaminaClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools)
+            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
         },
         onPlayerClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Players)
+            backStack.navigateTo(HomeRoutes.Players(showBottomBar = false))
         },
         onHighScoresClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Ranks)
+            backStack.navigateTo(HomeRoutes.Ranks(showBottomBar = false))
         }
     ) {
         Scaffold(
             bottomBar = {
-                MainBottonBar(
-                    onNavigate = { option ->
-                        Log.d("Navigation", "OPTIONS: $option")
-                        when (option) {
-                            Options.HOME.name -> {
-                                backStack.navigateTo(HomeRoutes.Home)
-                            }
-                            Options.TOOLS.name -> {
-                                backStack.navigateTo(HomeRoutes.Tools)
-                            }
-                            Options.PLAYERS.name-> {
-                                backStack.navigateTo(HomeRoutes.Players)
-                            }
-                            Options.RANKS.name-> {
-                                backStack.navigateTo(HomeRoutes.Ranks)
-                            }
-                            Options.LIBRARY.name->{
-                                backStack.navigateTo(HomeRoutes.Library)
+                if (isVisibleBottonBar) {
+                    MainBottonBar(
+                        onNavigate = { option ->
+                            Log.d("Navigation", "OPTIONS: $option")
+                            when (option) {
+                                Options.HOME.name -> {
+                                    backStack.navigateTo(HomeRoutes.Home())
+                                }
+                                Options.TOOLS.name -> {
+                                    backStack.navigateTo(HomeRoutes.Tools(showBottomBar = true))
+                                }
+                                Options.PLAYERS.name-> {
+                                    backStack.navigateTo(HomeRoutes.Players(showBottomBar = true))
+                                }
+                                Options.RANKS.name-> {
+                                    backStack.navigateTo(HomeRoutes.Ranks(showBottomBar = true))
+                                }
+                                Options.LIBRARY.name->{
+                                    backStack.navigateTo(HomeRoutes.Library(showBottomBar = true))
+                                }
                             }
                         }
-                    }
-                )
+                    )
+                }
             },
             topBar = {
                 TopAppBar(
@@ -134,21 +140,25 @@ fun MainScreen() {
                         IconButton(onClick = {
                             Log.d("Menu", "onClick main menu")
                             scope.launch {
-                                if (drawerState.isClosed) {
-                                    drawerState.open()
+                                if (isVisibleBottonBar){
+                                    if (drawerState.isClosed) {
+                                        drawerState.open()
+                                    } else {
+                                        drawerState.close()
+                                    }
                                 } else {
-                                    drawerState.close()
+                                    backStack.back()
                                 }
                             }
                         }) {
                             Icon(
-                                imageVector = Icons.Default.Menu,
+                                imageVector = if (isVisibleBottonBar) Icons.Default.Menu else Icons.Default.ArrowBackIosNew,
                                 contentDescription = "Menu"
                             )
                         }
                     },
                     actions = {
-                        IconButton(onClick = { backStack.navigateTo(HomeRoutes.Players) }) {
+                        IconButton(onClick = { backStack.navigateTo(HomeRoutes.Players()) }) {
                             Icon(
                                 imageVector = Icons.Default.YoutubeSearchedFor,
                                 contentDescription = "Search"
@@ -173,35 +183,35 @@ fun MainScreen() {
                 onBack = { backStack.removeLastOrNull() },
                 entryProvider = { keyScreen ->
                     when (keyScreen) {
-                        HomeRoutes.Home -> NavEntry(keyScreen) {
+                        is HomeRoutes.Home -> NavEntry(keyScreen) {
                             HomeScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 onMenuClick = { },
                                 onSearchClick = { },
                                 onWorldsClick = { },
                                 onToolClick = { tool ->
-                                    backStack.navigateTo(HomeRoutes.Tools)
+                                    backStack.navigateTo(HomeRoutes.Tools())
                                 },
                                 onNewsClick = { }
                             )
                         }
-                        HomeRoutes.Tools -> NavEntry(keyScreen) {
+                        is HomeRoutes.Tools -> NavEntry(keyScreen) {
                             ToolsScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 onBackClick = { backStack.back() }
                             )
                         }
-                        HomeRoutes.Players -> NavEntry(keyScreen) {
+                        is HomeRoutes.Players -> NavEntry(keyScreen) {
                             SearchPlayerScreen(
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                             )
                         }
-                        HomeRoutes.Ranks -> NavEntry(keyScreen) {
+                        is HomeRoutes.Ranks -> NavEntry(keyScreen) {
                             HighScoresScreen(
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                             )
                         }
-                        HomeRoutes.Library -> NavEntry(keyScreen) {
+                        is HomeRoutes.Library -> NavEntry(keyScreen) {
                             LibraryScreen(
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 onSpell = {
@@ -217,7 +227,6 @@ fun MainScreen() {
                             SpellProfileScreen(
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
                                 id = keyScreen.spellId,
-
                             )
                         }
 

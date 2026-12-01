@@ -5,26 +5,30 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
-sealed class HomeRoutes: NavKey, Parcelable {
+sealed interface AppRoute : NavKey {
+    val showBottomBar: Boolean
+}
+
+sealed class HomeRoutes: AppRoute, Parcelable {
     @Serializable
     @Parcelize
-    object Home: HomeRoutes()
+    data class Home(override val showBottomBar: Boolean = true): HomeRoutes()
     @Serializable
     @Parcelize
-    object Tools: HomeRoutes()
+    data class Tools(override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
-    object Players: HomeRoutes()
+    data class Players(override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
-    object Ranks: HomeRoutes()
+    data class Ranks(override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
-    object Library: HomeRoutes()
+    data class Library(override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
-    data class SpellProfile(val spellId: String): HomeRoutes()
+    data class SpellProfile(val spellId: String, override val showBottomBar: Boolean = false): HomeRoutes()
     @Serializable
     @Parcelize
-    data class CreatureProfile(val name: String): HomeRoutes()
+    data class CreatureProfile(val name: String, override val showBottomBar: Boolean = false): HomeRoutes()
 }
