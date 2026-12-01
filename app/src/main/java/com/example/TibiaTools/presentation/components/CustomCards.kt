@@ -25,13 +25,17 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
@@ -39,6 +43,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
 
 @Composable
@@ -339,6 +344,32 @@ fun CharacterCard(
 }
 
 @Composable
+fun NormalMonsterCard(
+    modifier: Modifier = Modifier,
+    description: String = "",
+    url: String = ""
+){
+    Card(modifier = modifier){
+        Column(
+            modifier = Modifier.padding(16.dp).align(Alignment.CenterHorizontally),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            AsyncImage(
+                model = url,
+                contentDescription = description,
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(70.dp)
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = description,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+            )
+        }
+    }
+}
+
+@Composable
 private fun CharacterBadge(
     icon: ImageVector,
     text: String,
@@ -370,6 +401,41 @@ private fun CharacterBadge(
                 color = contentColor
             )
         }
+    }
+}
+
+@Composable
+fun RounderCardListContent(
+  modifier: Modifier = Modifier,
+  index: Int = 0,
+  lasIndex: Int = 0,
+  content: @Composable () -> Unit,
+){
+    Surface(
+        modifier = modifier,
+        shape = segmentShape(index, lasIndex),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        content = content
+    )
+}
+
+private val CardCorner = 35.dp
+private fun segmentShape(index: Int, lastIndex: Int): Shape = when {
+    lastIndex == 0 -> RoundedCornerShape(CardCorner)
+    index == 0 -> RoundedCornerShape(topStart = CardCorner, topEnd = CardCorner)
+    index == lastIndex -> RoundedCornerShape(bottomStart = CardCorner, bottomEnd = CardCorner)
+    else -> RectangleShape
+}
+
+@Preview(name = "Character Card", showBackground = true)
+@Composable
+fun NormalMonsterCardPreview(){
+    TibiaToolsTheme(darkTheme = true) {
+        NormalMonsterCard(
+            description = "Acid Blob",
+            url = "https://static.tibia.com/images/library/acidblob.gif"
+        )
     }
 }
 

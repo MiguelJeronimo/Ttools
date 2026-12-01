@@ -1,21 +1,24 @@
 package com.example.TibiaTools.domain.repository
 
-import com.example.TibiaTools.data.model.*
+import androidx.paging.PagingData
+import com.example.TibiaTools.domain.model.*
+import kotlinx.coroutines.flow.Flow
 
 interface TibiaRepository {
-    suspend fun getCharacter(name: String): APIServicesTibia
-    suspend fun getWorlds(): DataWords
-    suspend fun getCreatures(): APICriatures
-    suspend fun getBoostableBosses(): APIBoostableBosses
-    suspend fun getCreatureInformation(race: String): APICriaturesInformation
-    suspend fun getGuildsInformation(world: String): ApiGuilds
-    suspend fun getGuildsInformationName(name: String): ApiGuildsName
-    suspend fun getSpells(): ApiSpells
-    suspend fun getSpellInformation(spell: String): ApiSpellsInformation
+    suspend fun getCharacter(name: String): CharacterInformation
+    suspend fun getWorlds(): WorldsResponse
+    suspend fun getCreatures(): CreaturesResponse
+    suspend fun getBoostableBosses(): BoostableBossesResponse
+    suspend fun getCreatureInformation(race: String): CreatureInformationResponse
+    suspend fun getGuildsInformation(world: String): GuildsResponse
+    suspend fun getGuildsInformationName(name: String): GuildNameResponse
+    suspend fun getSpells(): SpellsResponse
+    suspend fun getSpellInformation(spell: String): SpellInformationResponse
     suspend fun getRashidLocation(): String
-    suspend fun getNewsLatest(): ApiNews
-    suspend fun getNewsTickers(): ApiNewsTicker
-    suspend fun getHighScoreInformation(world: String, category: String, vocation: String): ApiHighScores
-    suspend fun getHousesInformation(world: String, town: String): ApiHouses
-    suspend fun getHouseInformation(world: String, houseId: String): ApiHousesInformation
+    suspend fun getNewsLatest(): NewsResponse
+    suspend fun getNewsTickers(): NewsTickerResponse
+    suspend fun getHighScoreInformation(world: String, category: String, vocation: String): HighScoresResponse
+    fun getHighScoreInformationPaging(world: String, category: String,vocation: String, paging: Int = 1): Flow<PagingData<HighScoreItem>>
+    suspend fun getHousesInformation(world: String, town: String): HousesResponse
+    suspend fun getHouseInformation(world: String, houseId: String): HouseInformationResponse
 }

@@ -1,6 +1,8 @@
 package com.example.TibiaTools.presentation
 
+import android.os.Build
 import android.util.Log
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
@@ -17,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.PersonSearch
 import androidx.compose.material.icons.filled.YoutubeSearchedFor
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Icon
@@ -42,8 +43,12 @@ import com.example.TibiaTools.presentation.components.MainBottonBar
 import com.example.TibiaTools.presentation.components.MainDrawerMenu
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
+import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
+import com.example.TibiaTools.presentation.screens.HighScoresScreen
 import com.example.TibiaTools.presentation.screens.HomeScreen
+import com.example.TibiaTools.presentation.screens.LibraryScreen
 import com.example.TibiaTools.presentation.screens.SearchPlayerScreen
+import com.example.TibiaTools.presentation.screens.SpellProfileScreen
 import com.example.TibiaTools.presentation.screens.ToolsScreen
 import com.example.TibiaTools.utils.ex.back
 import com.example.TibiaTools.utils.ex.navigateTo
@@ -59,6 +64,7 @@ private fun fadeInUp(offsetPx: Int): ContentTransform =
                 initialOffsetY = { offsetPx },
             )) togetherWith ExitTransition.None
 
+@RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MainScreen() {
     val backStack = rememberNavBackStack(HomeRoutes.Home)
@@ -84,6 +90,10 @@ fun MainScreen() {
         onPlayerClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Players)
+        },
+        onHighScoresClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Ranks)
         }
     ) {
         Scaffold(
@@ -100,6 +110,12 @@ fun MainScreen() {
                             }
                             Options.PLAYERS.name-> {
                                 backStack.navigateTo(HomeRoutes.Players)
+                            }
+                            Options.RANKS.name-> {
+                                backStack.navigateTo(HomeRoutes.Ranks)
+                            }
+                            Options.LIBRARY.name->{
+                                backStack.navigateTo(HomeRoutes.Library)
                             }
                         }
                     }
@@ -157,7 +173,7 @@ fun MainScreen() {
                 onBack = { backStack.removeLastOrNull() },
                 entryProvider = { keyScreen ->
                     when (keyScreen) {
-                        HomeRoutes.Home -> NavEntry(HomeRoutes.Home) {
+                        HomeRoutes.Home -> NavEntry(keyScreen) {
                             HomeScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 onMenuClick = { },
@@ -169,15 +185,46 @@ fun MainScreen() {
                                 onNewsClick = { }
                             )
                         }
-                        HomeRoutes.Tools -> NavEntry(HomeRoutes.Tools) {
+                        HomeRoutes.Tools -> NavEntry(keyScreen) {
                             ToolsScreen(
                                 modifier = Modifier.fillMaxSize(),
                                 onBackClick = { backStack.back() }
                             )
                         }
-                        HomeRoutes.Players -> NavEntry(HomeRoutes.Players) {
+                        HomeRoutes.Players -> NavEntry(keyScreen) {
                             SearchPlayerScreen(
                                 modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            )
+                        }
+                        HomeRoutes.Ranks -> NavEntry(keyScreen) {
+                            HighScoresScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                            )
+                        }
+                        HomeRoutes.Library -> NavEntry(keyScreen) {
+                            LibraryScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                onSpell = {
+                                    backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
+                                },
+                                onCreature = {
+                                    backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
+                                }
+                            )
+                        }
+
+                        is HomeRoutes.SpellProfile -> NavEntry(keyScreen) {
+                            SpellProfileScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                id = keyScreen.spellId,
+
+                            )
+                        }
+
+                        is HomeRoutes.CreatureProfile -> NavEntry(keyScreen){
+                            CreatureProfileScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                race = keyScreen.name
                             )
                         }
                         else -> error("Unknown screen: $keyScreen")

@@ -50,8 +50,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.example.TibiaTools.View.ViewModel.ViewModelHome
-import com.example.TibiaTools.data.model.News
+import com.example.TibiaTools.presentation.viewmodel.ViewModelHome
+import com.example.TibiaTools.domain.model.News
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
 import org.koin.androidx.compose.koinViewModel
 import java.util.Calendar
@@ -90,8 +90,8 @@ fun HomeScreen(
         homeViewModel.setNews()
     }
 
-    val totalOnline = playersOnlineState?.players_online ?: worldsState?.players_online ?: 0
-    val totalWorlds = worldsState?.regular_worlds?.size ?: 0
+    val totalOnline = playersOnlineState?.playersOnline ?: worldsState?.playersOnline ?: 0
+    val totalWorlds = worldsState?.regularWorlds?.size ?: 0
     val rashidCity = rashidState ?: "Carlin"
     val boostedCreatureName = creatureBossState?.boosted?.name ?: "Dragon"
     val boostedCreatureImage = creatureBossState?.boosted?.image_url ?: "https://static.tibia.com/images/library/dragon.gif"
