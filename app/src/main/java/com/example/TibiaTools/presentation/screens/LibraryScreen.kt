@@ -132,7 +132,7 @@ fun LibraryScreen(
                 OptionsTab.CREATURES -> {
                     item(span = { GridItemSpan(maxLineSpan) }) {
                         SearchTextField(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
                             label = "Filter creatures",
                             value = searchText,
                             onValueChange = { searchText = it },

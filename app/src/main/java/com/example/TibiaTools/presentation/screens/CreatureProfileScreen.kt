@@ -1,6 +1,5 @@
 package com.example.TibiaTools.presentation.screens
 
-import android.util.Log
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,10 +19,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Handshake
+import androidx.compose.material.icons.filled.PanTool
 import androidx.compose.material.icons.filled.Pets
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -57,25 +61,27 @@ fun CreatureProfileScreen(
     race: String,
     viewModel: ViewModelCreature = koinViewModel()
 ){
-    Log.i("CreatureProfileScreen", "Race: $race")
     LaunchedEffect(race) {
         viewModel.setCreature(creatureRace = race)
     }
     val state = viewModel.creature.collectAsStateWithLifecycle()
     CreatureProfileScreen(
         modifier = modifier,
-        state = state.value,
-        onRetry = {
-            viewModel.setCreature(race)
-        }
+        state = state.value
     )
 }
 
+data class CreatureFeature(
+    val text: String,
+    val icon: ImageVector,
+    val isTrue: Boolean
+)
+
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CreatureProfileScreen(
     modifier: Modifier = Modifier,
-    state: ViewModelCreature.UIState,
-    onRetry: () -> Unit = {}
+    state: ViewModelCreature.UIState
 ) {
     Scaffold(
         modifier = modifier,
@@ -87,10 +93,8 @@ fun CreatureProfileScreen(
                 Loader()
             }
             is ViewModelCreature.UIState.Error -> {
-                Log.i("CreatureProfileScreen", "Race: ${state.e}")
                 ErrorMessage(
-                    modifier = Modifier.fillMaxSize().padding(innerPadding),
-                    onRetry = onRetry
+                    modifier = Modifier.fillMaxSize().padding(innerPadding)
                 )
             }
             is ViewModelCreature.UIState.Success -> {
@@ -195,17 +199,68 @@ fun CreatureProfileScreen(
                             CreatureStatCard(
                                 modifier = Modifier.weight(1f),
                                 label = "SUMMON",
-                                value = "No",
+                                value = if (creature?.beSummoned == true) "${creature.summonedMana} mana points" else "No",
                                 icon = Icons.Default.Pets,
                                 iconTint = MaterialTheme.colorScheme.tertiary
                             )
                             CreatureStatCard(
                                 modifier = Modifier.weight(1f),
                                 label = "CONVINCE",
-                                value = "No",
+                                value = if (creature?.beConvinced == true) "Yes" else "No",
                                 icon = Icons.Default.Handshake,
                                 iconTint = MaterialTheme.colorScheme.secondary
                             )
+                        }
+                    }
+
+                    // FlowRow de características booleanas (be_paralysed, see_invisible, is_lootable, etc.)
+                    val features = listOf(
+                        CreatureFeature(
+                            text = if (creature?.seeInvisible == true) "Can see invisible" else "Can't see invisible",
+                            icon = if (creature?.seeInvisible == true) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            isTrue = creature?.seeInvisible == true
+                        ),
+                        CreatureFeature(
+                            text = if (creature?.beParalysed == true) "Paralysable" else "Can't be paralysed",
+                            icon = if (creature?.beParalysed == true) Icons.Default.PanTool else Icons.Default.PanTool,
+                            isTrue = creature?.beParalysed == true
+                        ),
+                        CreatureFeature(
+                            text = if (creature?.isLootable == true) "Lootable" else "Not lootable",
+                            icon = Icons.Default.CardGiftcard,
+                            isTrue = creature?.isLootable == true
+                        )
+                    )
+
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        features.forEach { feature ->
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerHighest
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = feature.icon,
+                                        contentDescription = feature.text,
+                                        tint = if (feature.isTrue) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = feature.text,
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
                         }
                     }
 
@@ -386,6 +441,11 @@ fun CreatureProfileScreenPreview() {
                     behaviour = "They cannot be paralysed. Moreover, they are strong against death, energy, holy and ice damage. On the other hand, they are weak against earth and fire damage.",
                     hitpoints = "3,000",
                     experiencePoints = "3,100",
+                    seeInvisible = true,
+                    beParalysed = false,
+                    isLootable = true,
+                    beSummoned = false,
+                    beConvinced = false,
                     weakness = listOf("Earth", "Fire"),
                     strong = listOf("Death", "Energy", "Holy", "Ice"),
                     lootList = listOf("platinum coins"),
@@ -409,6 +469,11 @@ fun CreatureProfileScreenDarkPreview() {
                     behaviour = "They cannot be paralysed. Moreover, they are strong against death, energy, holy and ice damage. On the other hand, they are weak against earth and fire damage.",
                     hitpoints = "3,000",
                     experiencePoints = "3,100",
+                    seeInvisible = true,
+                    beParalysed = false,
+                    isLootable = true,
+                    beSummoned = false,
+                    beConvinced = false,
                     weakness = listOf("Earth", "Fire"),
                     strong = listOf("Death", "Energy", "Holy", "Ice"),
                     lootList = listOf("platinum coins"),
