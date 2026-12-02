@@ -1,7 +1,5 @@
 package com.example.TibiaTools.presentation.viewmodel
 
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.TibiaTools.domain.model.BoostableBossesData
@@ -15,7 +13,10 @@ import com.example.TibiaTools.domain.usecase.GetNewsLatestUseCase
 import com.example.TibiaTools.domain.usecase.GetNewsTickersUseCase
 import com.example.TibiaTools.domain.usecase.GetRashidLocationUseCase
 import com.example.TibiaTools.domain.usecase.GetWorldsUseCase
+import com.example.TibiaTools.utils.RashidLocation
 import com.example.TibiaTools.utils.RashidLocator
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ViewModelHome(
@@ -27,91 +28,110 @@ class ViewModelHome(
     private val getNewsTickersUseCase: GetNewsTickersUseCase
 ) : ViewModel() {
 
-    private val _worlds = MutableLiveData<WorldsData?>()
-    val worlds: LiveData<WorldsData?> get() = _worlds
-    fun worlds(): LiveData<WorldsData?> = _worlds
+    private val _worlds = MutableStateFlow<UIState<WorldsData>>(UIState.Idle)
+    val worlds = _worlds.asStateFlow()
 
-    private val _rashidLocation = MutableLiveData<String?>()
-    val rashidLocation: LiveData<String?> get() = _rashidLocation
+    private val _playersOnline = MutableStateFlow<UIState<WorldsData>>(UIState.Idle)
+    val playersOnline = _playersOnline.asStateFlow()
 
-    private val _playersOnline = MutableLiveData<WorldsData?>()
-    val playersOnline: LiveData<WorldsData?> get() = _playersOnline
-    fun playersOnline(): LiveData<WorldsData?> = _playersOnline
+    private val _rashid = MutableStateFlow<UIState<RashidLocation>>(UIState.Idle)
+    val rashid = _rashid.asStateFlow()
 
-    private val _creatureBoss = MutableLiveData<CreaturesData?>()
-    val creatureBoss: LiveData<CreaturesData?> get() = _creatureBoss
-    fun creatureBoss(): LiveData<CreaturesData?> = _creatureBoss
+    private val _creatureBoss = MutableStateFlow<UIState<CreaturesData>>(UIState.Idle)
+    val creatureBoss = _creatureBoss.asStateFlow()
 
-    private val _bostedBoss = MutableLiveData<BoostableBossesData?>()
-    val bostedBoss: LiveData<BoostableBossesData?> get() = _bostedBoss
-    fun bostedBoss(): LiveData<BoostableBossesData?> = _bostedBoss
+    private val _boostedBoss = MutableStateFlow<UIState<BoostableBossesData>>(UIState.Idle)
+    val boostedBoss = _boostedBoss.asStateFlow()
 
-    private val _news = MutableLiveData<NewsResponse?>()
-    val news: LiveData<NewsResponse?> get() = _news
-    fun news(): LiveData<NewsResponse?> = _news
+    private val _news = MutableStateFlow<UIState<NewsResponse>>(UIState.Idle)
+    val news = _news.asStateFlow()
 
-    private val _newTicker = MutableLiveData<NewsTickerResponse?>()
-    val newTicker: LiveData<NewsTickerResponse?> get() = _newTicker
-    fun newTicker(): LiveData<NewsTickerResponse?> = _newTicker
+    private val _newTicker = MutableStateFlow<UIState<NewsTickerResponse>>(UIState.Idle)
+    val newTicker = _newTicker.asStateFlow()
 
-    fun setWorlds() {
-        viewModelScope.launch {
-            runCatching { getWorldsUseCase() }
-                .onSuccess { _worlds.value = it.worlds }
-                .onFailure { _worlds.value = null }
-        }
+    init {
+        setWorlds()
+        setPlayersOnline()
+        setRashirLocation()
+        setCreatureBoss()
+        setBostedBoss()
+        setNews()
+        setNewTicker()
     }
 
-    fun setRashirLocation() {
+    fun setWorlds() {
+        _worlds.value = UIState.Loader
         viewModelScope.launch {
-            val localRashid = RashidLocator.getCurrentRashidLocation().city
-            runCatching { getRashidLocationUseCase() }
-                .onSuccess { 
-                    _rashidLocation.value = if (it.isNullOrBlank()) localRashid else it 
-                }
-                .onFailure { 
-                    _rashidLocation.value = localRashid 
-                }
+            runCatching { getWorldsUseCase() }
+                .onSuccess { _worlds.value = UIState.Success(it.worlds ?: WorldsData()) }
+                .onFailure { _worlds.value = UIState.Error(it) }
         }
     }
 
     fun setPlayersOnline() {
+        _playersOnline.value = UIState.Loader
         viewModelScope.launch {
             runCatching { getWorldsUseCase() }
-                .onSuccess { _playersOnline.value = it.worlds }
-                .onFailure { _playersOnline.value = null }
+                .onSuccess { _playersOnline.value = UIState.Success(it.worlds ?: WorldsData()) }
+                .onFailure { _playersOnline.value = UIState.Error(it) }
+        }
+    }
+
+    fun setRashirLocation() {
+        _rashid.value = UIState.Loader
+        viewModelScope.launch {
+            val localRashid = RashidLocator.getCurrentRashidLocation()
+            runCatching { getRashidLocationUseCase() }
+                .onSuccess { 
+                    val city = if (it.isNullOrBlank()) localRashid.city else it
+                    _rashid.value = UIState.Success(localRashid.copy(city = city))
+                }
+                .onFailure { 
+                    _rashid.value = UIState.Success(localRashid)
+                }
         }
     }
 
     fun setCreatureBoss() {
+        _creatureBoss.value = UIState.Loader
         viewModelScope.launch {
             runCatching { getCreaturesUseCase() }
-                .onSuccess { _creatureBoss.value = it.creatures }
-                .onFailure { _creatureBoss.value = null }
+                .onSuccess { _creatureBoss.value = UIState.Success(it.creatures ?: CreaturesData()) }
+                .onFailure { _creatureBoss.value = UIState.Error(it) }
         }
     }
 
     fun setBostedBoss() {
+        _boostedBoss.value = UIState.Loader
         viewModelScope.launch {
             runCatching { getBoostableBossesUseCase() }
-                .onSuccess { _bostedBoss.value = it.boostableBosses }
-                .onFailure { _bostedBoss.value = null }
+                .onSuccess { _boostedBoss.value = UIState.Success(it.boostableBosses ?: BoostableBossesData()) }
+                .onFailure { _boostedBoss.value = UIState.Error(it) }
         }
     }
 
     fun setNews() {
+        _news.value = UIState.Loader
         viewModelScope.launch {
             runCatching { getNewsLatestUseCase() }
-                .onSuccess { _news.value = it }
-                .onFailure { _news.value = null }
+                .onSuccess { _news.value = UIState.Success(it) }
+                .onFailure { _news.value = UIState.Error(it) }
         }
     }
 
     fun setNewTicker() {
+        _newTicker.value = UIState.Loader
         viewModelScope.launch {
             runCatching { getNewsTickersUseCase() }
-                .onSuccess { _newTicker.value = it }
-                .onFailure { _newTicker.value = null }
-            }
+                .onSuccess { _newTicker.value = UIState.Success(it) }
+                .onFailure { _newTicker.value = UIState.Error(it) }
+        }
+    }
+
+    sealed interface UIState<out T> {
+        object Idle : UIState<Nothing>
+        object Loader : UIState<Nothing>
+        data class Success<T>(val data: T) : UIState<T>
+        data class Error(val e: Throwable) : UIState<Nothing>
     }
 }
