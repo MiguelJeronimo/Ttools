@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.example.TibiaTools.utils.RashidLocator
 import com.example.TibiaTools.presentation.viewmodel.ViewModelHome
 import com.example.TibiaTools.domain.model.News
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
@@ -160,7 +161,12 @@ fun HomeContent(
 
             // 2. Rashid Today Card
             item {
-                RashidTodayCard(city = rashidCity)
+                val rashidLoc = RashidLocator.getCurrentRashidLocation()
+                RashidTodayCard(
+                    city = rashidCity,
+                    tavern = rashidLoc.tavern,
+                    imageUrl = rashidLoc.imageUrl
+                )
             }
 
             // 3. Boosted Creature & Boss Section (2 Columns)
@@ -350,7 +356,11 @@ fun PlayersOnlineHeroCard(
 }
 
 @Composable
-fun RashidTodayCard(city: String) {
+fun RashidTodayCard(
+    city: String,
+    tavern: String = "",
+    imageUrl: String = "https://static.wikia.nocookie.net/tibia/images/f/f5/Rashid.gif/revision/latest?cb=20101109180920&path-prefix=es"
+) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -367,16 +377,16 @@ fun RashidTodayCard(city: String) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(56.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Storefront,
+                AsyncImage(
+                    model = imageUrl,
                     contentDescription = "Rashid",
-                    tint = MaterialTheme.colorScheme.onTertiary,
-                    modifier = Modifier.size(26.dp)
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(46.dp)
                 )
             }
 
@@ -392,6 +402,15 @@ fun RashidTodayCard(city: String) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
+                if (tavern.isNotBlank()) {
+                    Text(
+                        text = tavern,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Text(

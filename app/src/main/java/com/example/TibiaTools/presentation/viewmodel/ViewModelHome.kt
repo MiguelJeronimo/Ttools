@@ -15,6 +15,7 @@ import com.example.TibiaTools.domain.usecase.GetNewsLatestUseCase
 import com.example.TibiaTools.domain.usecase.GetNewsTickersUseCase
 import com.example.TibiaTools.domain.usecase.GetRashidLocationUseCase
 import com.example.TibiaTools.domain.usecase.GetWorldsUseCase
+import com.example.TibiaTools.utils.RashidLocator
 import kotlinx.coroutines.launch
 
 class ViewModelHome(
@@ -63,9 +64,14 @@ class ViewModelHome(
 
     fun setRashirLocation() {
         viewModelScope.launch {
+            val localRashid = RashidLocator.getCurrentRashidLocation().city
             runCatching { getRashidLocationUseCase() }
-                .onSuccess { _rashidLocation.value = it }
-                .onFailure { _rashidLocation.value = null }
+                .onSuccess { 
+                    _rashidLocation.value = if (it.isNullOrBlank()) localRashid else it 
+                }
+                .onFailure { 
+                    _rashidLocation.value = localRashid 
+                }
         }
     }
 
@@ -106,6 +112,6 @@ class ViewModelHome(
             runCatching { getNewsTickersUseCase() }
                 .onSuccess { _newTicker.value = it }
                 .onFailure { _newTicker.value = null }
-        }
+            }
     }
 }
