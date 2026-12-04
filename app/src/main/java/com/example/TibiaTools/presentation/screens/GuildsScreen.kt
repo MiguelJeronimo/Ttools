@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -30,10 +31,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.example.TibiaTools.domain.model.GuildActive
 import com.example.TibiaTools.domain.model.GuildsData
 import com.example.TibiaTools.domain.model.RegularWorld
@@ -91,6 +94,18 @@ fun GuildsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding)
         ) {
+            item {
+                Column(modifier = Modifier.fillMaxWidth()){
+                    Spacer(modifier = Modifier.size(10.dp))
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "Guilds",
+                        style = MaterialTheme.typography.displayMediumEmphasized,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Spacer(modifier = Modifier.size(10.dp))
+                }
+            }
             stickyHeader {
                 when(worldState){
                     is ViewModelGuilds.UIStateWords.Idle->{}
@@ -151,7 +166,8 @@ fun GuildsScreen(
                         GuildCard(
                             modifier = Modifier.padding(vertical = 8.dp).clickable(onClick = { onSelectGuild(guild.name) }),
                             title = guild.name,
-                            subtitle = guild.description
+                            subtitle = guild.description,
+                            icon = guild.logoUrl
                         )
                     }
                 }
@@ -168,6 +184,7 @@ fun GuildCard(
     modifier: Modifier = Modifier,
     title: String,
     subtitle: String,
+    icon: String,
 ){
     RounderCardListContent(modifier = modifier) {
          Row(
@@ -180,15 +197,23 @@ fun GuildCard(
                      .background(
                          color = MaterialTheme.colorScheme.primaryContainer,
                          shape = CircleShape
-                     ),
+                     ).align(Alignment.CenterVertically),
                  contentAlignment = Alignment.Center
              ) {
-                 Icon(
-                     imageVector = Icons.Default.ShieldMoon,
-                     contentDescription = "Spell Type",
-                     tint = MaterialTheme.colorScheme.secondary,
-                     modifier = Modifier.size(22.dp)
-                 )
+                 if (icon.isBlank()) {
+                     Icon(
+                         imageVector = Icons.Default.ShieldMoon,
+                         contentDescription = "Spell Type",
+                         tint = MaterialTheme.colorScheme.secondary,
+                         modifier = Modifier.size(22.dp)
+                     )
+                 } else {
+                     AsyncImage(
+                         model = icon,
+                         contentDescription = "$title Logo",
+                         modifier = Modifier.size(44.dp)
+                     )
+                 }
              }
              Column(modifier = Modifier.weight(1f)) {
                  Text(
