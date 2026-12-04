@@ -46,6 +46,7 @@ import com.example.TibiaTools.presentation.routes.AppRoute
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
 import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
+import com.example.TibiaTools.presentation.screens.GuildsScreen
 import com.example.TibiaTools.presentation.screens.HighScoresScreen
 import com.example.TibiaTools.presentation.screens.HomeScreen
 import com.example.TibiaTools.presentation.screens.LibraryScreen
@@ -98,6 +99,10 @@ fun MainScreen() {
         onHighScoresClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Ranks(showBottomBar = false))
+        },
+        onGuildsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Guilds(showBottomBar = false))
         }
     ) {
         Scaffold(
@@ -110,16 +115,20 @@ fun MainScreen() {
                                 Options.HOME.name -> {
                                     backStack.navigateTo(HomeRoutes.Home())
                                 }
+
                                 Options.TOOLS.name -> {
                                     backStack.navigateTo(HomeRoutes.Tools(showBottomBar = true))
                                 }
-                                Options.PLAYERS.name-> {
+
+                                Options.PLAYERS.name -> {
                                     backStack.navigateTo(HomeRoutes.Players(showBottomBar = true))
                                 }
-                                Options.RANKS.name-> {
+
+                                Options.RANKS.name -> {
                                     backStack.navigateTo(HomeRoutes.Ranks(showBottomBar = true))
                                 }
-                                Options.LIBRARY.name->{
+
+                                Options.LIBRARY.name -> {
                                     backStack.navigateTo(HomeRoutes.Library(showBottomBar = true))
                                 }
                             }
@@ -203,17 +212,23 @@ fun MainScreen() {
                         }
                         is HomeRoutes.Players -> NavEntry(keyScreen) {
                             SearchPlayerScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
                             )
                         }
                         is HomeRoutes.Ranks -> NavEntry(keyScreen) {
                             HighScoresScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
                             )
                         }
                         is HomeRoutes.Library -> NavEntry(keyScreen) {
                             LibraryScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
                                 onSpell = {
                                     backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
                                 },
@@ -225,17 +240,27 @@ fun MainScreen() {
 
                         is HomeRoutes.SpellProfile -> NavEntry(keyScreen) {
                             SpellProfileScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
                                 id = keyScreen.spellId,
                             )
                         }
 
                         is HomeRoutes.CreatureProfile -> NavEntry(keyScreen){
                             CreatureProfileScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp),
                                 race = keyScreen.name
                             )
                         }
+                        is HomeRoutes.Guilds-> NavEntry(keyScreen){
+                            GuildsScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                            )
+                        }
+                        is HomeRoutes.Guild-> NavEntry(keyScreen){}
                         else -> error("Unknown screen: $keyScreen")
                     }
                 },

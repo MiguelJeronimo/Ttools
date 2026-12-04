@@ -31,4 +31,10 @@ sealed class HomeRoutes: AppRoute, Parcelable {
     @Serializable
     @Parcelize
     data class CreatureProfile(val name: String, override val showBottomBar: Boolean = false): HomeRoutes()
+    @Serializable
+    @Parcelize
+    data class Guilds(override val showBottomBar: Boolean): HomeRoutes()
+    @Serializable
+    @Parcelize
+    data class Guild(val guildName:String,override val showBottomBar: Boolean): HomeRoutes()
 }
