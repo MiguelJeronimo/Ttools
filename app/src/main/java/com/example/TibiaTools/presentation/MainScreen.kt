@@ -257,7 +257,10 @@ fun MainScreen() {
                         }
                         is HomeRoutes.Guilds-> NavEntry(keyScreen){
                             GuildsScreen(
-                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                onSelectGuild = {
+                                    backStack.navigateTo(HomeRoutes.Guild(showBottomBar = false, guildName = it))
+                                }
                             )
                         }
                         is HomeRoutes.Guild-> NavEntry(keyScreen){}

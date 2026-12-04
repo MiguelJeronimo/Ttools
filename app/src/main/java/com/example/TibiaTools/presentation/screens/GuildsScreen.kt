@@ -53,14 +53,15 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun GuildsScreen(
     modifier: Modifier = Modifier,
-    viewModel: ViewModelGuilds = koinViewModel()
+    viewModel: ViewModelGuilds = koinViewModel(),
+    onSelectGuild: (name: String)->Unit = {},
 ){
     val worlds by viewModel.worlds.collectAsStateWithLifecycle()
     val guilds by viewModel.guilds.collectAsStateWithLifecycle()
 
     GuildsScreen(
         modifier = modifier,
-        onSelectGuild = { },
+        onSelectGuild = onSelectGuild,
         onSelectWorld = {
             viewModel.setWorld(it.text)
         },
