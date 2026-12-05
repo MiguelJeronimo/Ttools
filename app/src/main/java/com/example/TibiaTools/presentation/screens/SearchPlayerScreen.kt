@@ -30,6 +30,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -67,8 +68,12 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun SearchPlayerScreen(
     modifier: Modifier = Modifier,
+    characterName: String? = null,
     viewModel: ViewModelPlayers = koinViewModel()
 ){
+    LaunchedEffect(characterName) {
+        characterName?.let { viewModel.searchPlayer(name = characterName) }
+    }
     val playerState = viewModel.player.collectAsStateWithLifecycle()
     SearchPlayerScreen(
         modifier = modifier,

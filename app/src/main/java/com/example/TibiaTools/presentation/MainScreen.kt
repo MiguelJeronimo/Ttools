@@ -46,6 +46,7 @@ import com.example.TibiaTools.presentation.routes.AppRoute
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
 import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
+import com.example.TibiaTools.presentation.screens.GuildProfile
 import com.example.TibiaTools.presentation.screens.GuildsScreen
 import com.example.TibiaTools.presentation.screens.HighScoresScreen
 import com.example.TibiaTools.presentation.screens.HomeScreen
@@ -167,7 +168,7 @@ fun MainScreen() {
                         }
                     },
                     actions = {
-                        IconButton(onClick = { backStack.navigateTo(HomeRoutes.Players()) }) {
+                        IconButton(onClick = { backStack.navigateTo(HomeRoutes.Players(showBottomBar = false)) }) {
                             Icon(
                                 imageVector = Icons.Default.YoutubeSearchedFor,
                                 contentDescription = "Search"
@@ -215,6 +216,7 @@ fun MainScreen() {
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 16.dp),
+                                characterName = keyScreen.characterName,
                             )
                         }
                         is HomeRoutes.Ranks -> NavEntry(keyScreen) {
@@ -233,6 +235,7 @@ fun MainScreen() {
                                     backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
                                 },
                                 onCreature = {
+                                    backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                     backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                 }
                             )
@@ -263,7 +266,15 @@ fun MainScreen() {
                                 }
                             )
                         }
-                        is HomeRoutes.Guild-> NavEntry(keyScreen){}
+                        is HomeRoutes.Guild-> NavEntry(keyScreen){
+                            GuildProfile(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                guildName = keyScreen.guildName,
+                                onCharacter = {
+                                    backStack.navigateTo(HomeRoutes.Players(characterName = it, showBottomBar = false))
+                                }
+                            )
+                        }
                         else -> error("Unknown screen: $keyScreen")
                     }
                 },
