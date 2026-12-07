@@ -68,14 +68,12 @@ class ViewModelHouses(
         }
     }
 
-    fun setHouses(world: String, town: String) {
+    fun setWorlds(world: String) {
         _world.value = world
+    }
+
+    fun setTown(town: String){
         _town.value = town
-//        viewModelScope.launch {
-//            runCatching { getHousesInformationUseCase(world, town) }
-//                .onSuccess { _houses.value = it.houses }
-//                .onFailure { _houses.value = null }
-//        }
     }
 
     sealed interface UIWorlds {

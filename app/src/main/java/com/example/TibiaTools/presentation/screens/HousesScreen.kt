@@ -2,6 +2,7 @@ package com.example.TibiaTools.presentation.screens
 
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,7 +54,8 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun HousesScreen(
     modifier: Modifier = Modifier,
-    viewmodel: ViewModelHouses = koinViewModel()
+    viewmodel: ViewModelHouses = koinViewModel(),
+    onSelectHouse: (houseid: Int) -> Unit = {}
 ){
     val context = LocalContext.current
     val worlds = viewmodel.worlds.collectAsStateWithLifecycle()
@@ -65,7 +67,16 @@ fun HousesScreen(
         modifier = modifier,
         worlds = worlds.value,
         houses = houses.value,
-        towns = towns
+        towns = towns,
+        onSelectHouse = {
+            onSelectHouse(it.houseId)
+        },
+        onSelectWorld = {
+            viewmodel.setWorlds(it.text)
+        },
+        onSelectTown = {
+            viewmodel.setTown(it)
+        }
     )
 }
 
@@ -74,7 +85,10 @@ fun HousesScreen(
     modifier: Modifier = Modifier,
     worlds: ViewModelHouses.UIWorlds,
     houses: ViewModelHouses.UIHouses,
-    towns: List<String> = emptyList()
+    towns: List<String> = emptyList(),
+    onSelectWorld: (world:  FilterData) -> Unit = {},
+    onSelectHouse: (house: HouseListItem) -> Unit = {},
+    onSelectTown: (town: String) -> Unit = {}
 ){
     val context = LocalContext.current
     Scaffold(
@@ -89,6 +103,18 @@ fun HousesScreen(
         LazyColumn(
             modifier = Modifier.padding(innerPadding)
         ) {
+            item{
+                Column(modifier = Modifier.fillMaxWidth()){
+                    Spacer(modifier = Modifier.size(10.dp))
+                    Text(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "Houses",
+                        style = MaterialTheme.typography.displayMediumEmphasized,
+                        fontWeight = FontWeight.ExtraBold
+                    )
+                    Spacer(modifier = Modifier.size(10.dp))
+                }
+            }
             stickyHeader {
                 when(worlds){
                     is ViewModelHouses.UIWorlds.Idle->{}
@@ -112,13 +138,13 @@ fun HousesScreen(
                         modifier = Modifier.fillMaxWidth(),
                         label = "Select world",
                         options = options,
-                        onSelectOption = {  }
+                        onSelectOption = onSelectWorld
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     SingleChipSelector(
                         modifier = Modifier.fillMaxWidth(),
                         options = towns,
-                        onClick = {}
+                        onClick = onSelectTown
                     )
                 }
             }
@@ -148,7 +174,12 @@ fun HousesScreen(
                         HouseCard(
                             modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = 8.dp)
+                                .clickable(
+                                    onClick = {
+                                        onSelectHouse(it)
+                                    }
+                                ),
                             house = it
                         )
                     }
@@ -196,7 +227,7 @@ private fun HouseCard(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "${house.size} sqm · ${house.rent.toString().toShortMoneyFormater()}k gp/month".ifBlank { "No description available" },
+                    text = "${house.size} sqm · ${house.rent.toString().toShortMoneyFormater()} gp/month".ifBlank { "No description available" },
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                     maxLines = 2,

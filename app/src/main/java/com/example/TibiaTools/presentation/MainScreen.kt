@@ -50,6 +50,7 @@ import com.example.TibiaTools.presentation.screens.GuildProfile
 import com.example.TibiaTools.presentation.screens.GuildsScreen
 import com.example.TibiaTools.presentation.screens.HighScoresScreen
 import com.example.TibiaTools.presentation.screens.HomeScreen
+import com.example.TibiaTools.presentation.screens.HousesScreen
 import com.example.TibiaTools.presentation.screens.LibraryScreen
 import com.example.TibiaTools.presentation.screens.SearchPlayerScreen
 import com.example.TibiaTools.presentation.screens.SpellProfileScreen
@@ -104,6 +105,10 @@ fun MainScreen() {
         onGuildsClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Guilds(showBottomBar = false))
+        },
+        onHousesClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
         }
     ) {
         Scaffold(
@@ -272,6 +277,14 @@ fun MainScreen() {
                                 guildName = keyScreen.guildName,
                                 onCharacter = {
                                     backStack.navigateTo(HomeRoutes.Players(characterName = it, showBottomBar = false))
+                                }
+                            )
+                        }
+                        is HomeRoutes.Houses-> NavEntry(keyScreen){
+                            HousesScreen(
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp),
+                                onSelectHouse = {
+                                    backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
                                 }
                             )
                         }
