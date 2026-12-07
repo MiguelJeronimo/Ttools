@@ -27,7 +27,7 @@ class ViewModelHouses(
 ) : ViewModel() {
     private val _worlds = MutableStateFlow<UIWorlds>(UIWorlds.Idle)
     val worlds = _worlds.asStateFlow()
-    private val _town = MutableStateFlow("")
+    private val _town = MutableStateFlow("Ab'Dendriel")
     private val _world = MutableStateFlow("")
 
     val houses: StateFlow<UIHouses> = combine(_world, _town) { world, town ->
