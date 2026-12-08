@@ -46,6 +46,7 @@ import com.example.TibiaTools.presentation.components.MainDrawerMenu
 import com.example.TibiaTools.presentation.routes.AppRoute
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
+import com.example.TibiaTools.presentation.screens.AboutScreen
 import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
 import com.example.TibiaTools.presentation.screens.GuildProfile
 import com.example.TibiaTools.presentation.screens.GuildsScreen
@@ -111,6 +112,10 @@ fun MainScreen() {
         onHousesClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
+        },
+        onAboutClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.About(showBottomBar = false))
         }
     ) {
         Scaffold(
@@ -309,6 +314,13 @@ fun MainScreen() {
                                     .padding(horizontal = 16.dp),
                                 world =  keyScreen.world,
                                 houseId = keyScreen.houseId.toString(),
+                            )
+                        }
+                        is HomeRoutes.About -> NavEntry(keyScreen) {
+                            AboutScreen(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp)
                             )
                         }
                         else -> error("Unknown screen: $keyScreen")

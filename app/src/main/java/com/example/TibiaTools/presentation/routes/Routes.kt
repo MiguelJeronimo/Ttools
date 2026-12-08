@@ -43,4 +43,7 @@ sealed class HomeRoutes: AppRoute, Parcelable {
     @Serializable
     @Parcelize
     data class HouseProfile(val world: String, val houseId: Int, override val showBottomBar: Boolean): HomeRoutes()
+    @Serializable
+    @Parcelize
+    data class About(override val showBottomBar: Boolean = false): HomeRoutes()
 }
