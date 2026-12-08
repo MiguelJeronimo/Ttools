@@ -59,6 +59,7 @@ import com.example.TibiaTools.presentation.screens.SearchPlayerScreen
 import com.example.TibiaTools.presentation.screens.SpellProfileScreen
 import com.example.TibiaTools.presentation.screens.TibiaMapsScreen
 import com.example.TibiaTools.presentation.screens.ToolsScreen
+import com.example.TibiaTools.presentation.screens.WorldsScreen
 import com.example.TibiaTools.utils.ex.back
 import com.example.TibiaTools.utils.ex.navigateTo
 import kotlinx.coroutines.launch
@@ -114,6 +115,10 @@ fun MainScreen() {
         onHousesClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
+        },
+        onWorldsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
         },
         onMapsClick = {
             scope.launch { drawerState.close() }
@@ -216,7 +221,9 @@ fun MainScreen() {
                                 modifier = Modifier.fillMaxSize(),
                                 onMenuClick = { },
                                 onSearchClick = { },
-                                onWorldsClick = { },
+                                onWorldsClick = {
+                                    backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
+                                },
                                 onToolClick = { tool ->
                                     backStack.navigateTo(HomeRoutes.Tools())
                                 },
@@ -331,6 +338,11 @@ fun MainScreen() {
                         }
                         is HomeRoutes.TibiaMaps -> NavEntry(keyScreen) {
                             TibiaMapsScreen(
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        is HomeRoutes.Worlds -> NavEntry(keyScreen) {
+                            WorldsScreen(
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
