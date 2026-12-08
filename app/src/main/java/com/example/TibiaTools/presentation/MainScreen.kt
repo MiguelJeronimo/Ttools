@@ -57,6 +57,7 @@ import com.example.TibiaTools.presentation.screens.HousesScreen
 import com.example.TibiaTools.presentation.screens.LibraryScreen
 import com.example.TibiaTools.presentation.screens.SearchPlayerScreen
 import com.example.TibiaTools.presentation.screens.SpellProfileScreen
+import com.example.TibiaTools.presentation.screens.TibiaMapsScreen
 import com.example.TibiaTools.presentation.screens.ToolsScreen
 import com.example.TibiaTools.utils.ex.back
 import com.example.TibiaTools.utils.ex.navigateTo
@@ -85,6 +86,7 @@ fun MainScreen() {
 
     MainDrawerMenu(
         drawerState = drawerState,
+        gesturesEnabled = isVisibleBottonBar,
         onBlessClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
@@ -112,6 +114,10 @@ fun MainScreen() {
         onHousesClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
+        },
+        onMapsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.TibiaMaps(showBottomBar = false))
         },
         onAboutClick = {
             scope.launch { drawerState.close() }
@@ -321,6 +327,11 @@ fun MainScreen() {
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 16.dp)
+                            )
+                        }
+                        is HomeRoutes.TibiaMaps -> NavEntry(keyScreen) {
+                            TibiaMapsScreen(
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                         else -> error("Unknown screen: $keyScreen")

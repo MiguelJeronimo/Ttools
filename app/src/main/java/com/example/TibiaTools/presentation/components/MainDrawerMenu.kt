@@ -39,6 +39,7 @@ import com.example.ttools.R
 @Composable
 fun MainDrawerMenu(
     drawerState: DrawerState = rememberDrawerState(initialValue = DrawerValue.Closed),
+    gesturesEnabled: Boolean = true,
     onBlessClick: () -> Unit = {},
     onPlayerClick: () -> Unit = {},
     onGuildsClick: () -> Unit = {},
@@ -55,6 +56,7 @@ fun MainDrawerMenu(
 ){
     ModalNavigationDrawer(
         drawerState = drawerState,
+        gesturesEnabled = gesturesEnabled,
         drawerContent = {
             ModalDrawerSheet(
                 modifier = Modifier

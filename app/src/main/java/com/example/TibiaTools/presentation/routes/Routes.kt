@@ -46,4 +46,7 @@ sealed class HomeRoutes: AppRoute, Parcelable {
     @Serializable
     @Parcelize
     data class About(override val showBottomBar: Boolean = false): HomeRoutes()
+    @Serializable
+    @Parcelize
+    data class TibiaMaps(override val showBottomBar: Boolean = false): HomeRoutes()
 }
