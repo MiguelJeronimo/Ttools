@@ -15,7 +15,7 @@ sealed class HomeRoutes: AppRoute, Parcelable {
     data class Home(override val showBottomBar: Boolean = true): HomeRoutes()
     @Serializable
     @Parcelize
-    data class Tools(override val showBottomBar: Boolean = true) : HomeRoutes()
+    data class Tools(val selectedToolId: Int = 1, override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
     data class Players(val characterName: String? = null,override val showBottomBar: Boolean = true) : HomeRoutes()
@@ -24,7 +24,7 @@ sealed class HomeRoutes: AppRoute, Parcelable {
     data class Ranks(override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
-    data class Library(override val showBottomBar: Boolean = true) : HomeRoutes()
+    data class Library(val selectedTab: String = "CREATURES", override val showBottomBar: Boolean = true) : HomeRoutes()
     @Serializable
     @Parcelize
     data class SpellProfile(val spellId: String, override val showBottomBar: Boolean = false): HomeRoutes()

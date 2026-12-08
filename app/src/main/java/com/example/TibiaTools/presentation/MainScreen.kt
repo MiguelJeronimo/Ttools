@@ -90,15 +90,15 @@ fun MainScreen() {
         gesturesEnabled = isVisibleBottonBar,
         onBlessClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 3, showBottomBar = false))
         },
         onSharedExperienceClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 1, showBottomBar = false))
         },
         onStaminaClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 2, showBottomBar = false))
         },
         onPlayerClick = {
             scope.launch { drawerState.close() }
@@ -119,6 +119,14 @@ fun MainScreen() {
         onWorldsClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
+        },
+        onCreaturesClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Library(selectedTab = "CREATURES", showBottomBar = false))
+        },
+        onSpellsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Library(selectedTab = "SPELLS", showBottomBar = false))
         },
         onMapsClick = {
             scope.launch { drawerState.close() }
@@ -225,7 +233,13 @@ fun MainScreen() {
                                     backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
                                 },
                                 onToolClick = { tool ->
-                                    backStack.navigateTo(HomeRoutes.Tools())
+                                    val selectedToolId = when (tool) {
+                                        "exp_share" -> 1
+                                        "stamina" -> 2
+                                        "blessing" -> 3
+                                        else -> 1
+                                    }
+                                    backStack.navigateTo(HomeRoutes.Tools(selectedToolId = selectedToolId, showBottomBar = false))
                                 },
                                 onNewsClick = { }
                             )
@@ -233,6 +247,7 @@ fun MainScreen() {
                         is HomeRoutes.Tools -> NavEntry(keyScreen) {
                             ToolsScreen(
                                 modifier = Modifier.fillMaxSize(),
+                                selectedToolId = keyScreen.selectedToolId,
                                 onBackClick = { backStack.back() }
                             )
                         }
@@ -256,11 +271,11 @@ fun MainScreen() {
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 16.dp),
+                                initialTabName = keyScreen.selectedTab,
                                 onSpell = {
                                     backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
                                 },
                                 onCreature = {
-                                    backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                     backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                 }
                             )

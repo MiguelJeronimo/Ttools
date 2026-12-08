@@ -56,6 +56,7 @@ import org.koin.androidx.compose.koinViewModel
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
+    initialTabName: String = "CREATURES",
     viewmodelCreatures: ViewModelCreatures = koinViewModel(),
     viewModelSpells: ViewModelSpells = koinViewModel(),
     onSpell: (id: String) -> Unit= {},
@@ -65,6 +66,7 @@ fun LibraryScreen(
     val spells = viewModelSpells.spells.collectAsStateWithLifecycle()
     LibraryScreen(
         modifier = modifier,
+        initialTabName = initialTabName,
         onSearchCreature = {
             viewmodelCreatures.finCreature(name = it)
         },
@@ -82,6 +84,7 @@ fun LibraryScreen(
 @Composable
 fun LibraryScreen(
     modifier: Modifier = Modifier,
+    initialTabName: String = "CREATURES",
     onSearchCreature: (creature:String)-> Unit = {},
     creatures: ViewModelCreatures.UIState,
     spells: ViewModelSpells.UIState,
@@ -93,7 +96,10 @@ fun LibraryScreen(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0.dp, 0.dp, 0.dp, 0.dp)
     ) { innerPadding ->
-        var tabSelection by rememberSaveable { mutableStateOf(OptionsTab.CREATURES) }
+        val initialTab = remember(initialTabName) {
+            OptionsTab.entries.find { it.name.equals(initialTabName, ignoreCase = true) } ?: OptionsTab.CREATURES
+        }
+        var tabSelection by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
 
         var searchText by rememberSaveable { mutableStateOf("") }
 
