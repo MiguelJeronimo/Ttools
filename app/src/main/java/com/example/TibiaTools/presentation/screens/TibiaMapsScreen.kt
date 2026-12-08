@@ -3,6 +3,7 @@ package com.example.TibiaTools.presentation.screens
 import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.view.MotionEvent
+import android.view.ScaleGestureDetector
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
@@ -44,6 +45,8 @@ import com.example.TibiaTools.presentation.components.ErrorMessage
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
 
 private const val TIBIA_MAPS_URL = "https://tibiamaps.github.io/tibia-map/"
+private const val PINCH_ZOOM_IN_THRESHOLD = 1.15f
+private const val PINCH_ZOOM_OUT_THRESHOLD = 0.85f
 
 @SuppressLint("SetJavaScriptEnabled", "ClickableViewAccessibility")
 @Composable
@@ -116,6 +119,40 @@ fun TibiaMapsScreen(
                                 builtInZoomControls = false
                                 displayZoomControls = false
                             }
+
+                            var accumulatedScale = 1f
+                            val scaleDetector = ScaleGestureDetector(
+                                context,
+                                object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                                    override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+                                        accumulatedScale = 1f
+                                        return true
+                                    }
+
+                                    override fun onScale(detector: ScaleGestureDetector): Boolean {
+                                        accumulatedScale *= detector.scaleFactor
+                                        if (accumulatedScale >= PINCH_ZOOM_IN_THRESHOLD) {
+                                            accumulatedScale = 1f
+                                            dispatchMapWheelZoom(
+                                                webView = this@apply,
+                                                zoomIn = true,
+                                                focusX = detector.focusX,
+                                                focusY = detector.focusY
+                                            )
+                                        } else if (accumulatedScale <= PINCH_ZOOM_OUT_THRESHOLD) {
+                                            accumulatedScale = 1f
+                                            dispatchMapWheelZoom(
+                                                webView = this@apply,
+                                                zoomIn = false,
+                                                focusX = detector.focusX,
+                                                focusY = detector.focusY
+                                            )
+                                        }
+                                        return true
+                                    }
+                                }
+                            )
+
                             setOnTouchListener { view, event ->
                                 when (event.actionMasked) {
                                     MotionEvent.ACTION_DOWN,
@@ -128,8 +165,10 @@ fun TibiaMapsScreen(
                                         view.parent?.requestDisallowInterceptTouchEvent(false)
                                     }
                                 }
+                                scaleDetector.onTouchEvent(event)
                                 false
                             }
+
                             webChromeClient = object : WebChromeClient() {
                                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                                     if (newProgress >= 100 && isLoading) {
@@ -214,6 +253,38 @@ fun TibiaMapsScreen(
             }
         }
     }
+}
+
+private fun dispatchMapWheelZoom(
+    webView: WebView,
+    zoomIn: Boolean,
+    focusX: Float,
+    focusY: Float
+) {
+    val width = webView.width.coerceAtLeast(1)
+    val height = webView.height.coerceAtLeast(1)
+    val normalizedX = (focusX / width).coerceIn(0f, 1f)
+    val normalizedY = (focusY / height).coerceIn(0f, 1f)
+    val deltaY = if (zoomIn) -100 else 100
+
+    webView.evaluateJavascript(
+        """
+        (function() {
+            var map = document.getElementById('map');
+            if (!map) return;
+            var x = $normalizedX * window.innerWidth;
+            var y = $normalizedY * window.innerHeight;
+            map.dispatchEvent(new WheelEvent('wheel', {
+                deltaY: $deltaY,
+                clientX: x,
+                clientY: y,
+                bubbles: true,
+                cancelable: true
+            }));
+        })();
+        """.trimIndent(),
+        null
+    )
 }
 
 @Preview(name = "Tibia Maps Screen (Dark)", showBackground = true)
