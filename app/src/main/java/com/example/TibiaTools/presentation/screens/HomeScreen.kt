@@ -33,11 +33,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,19 +48,25 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
-import com.example.TibiaTools.presentation.viewmodel.ViewModelHome
+import com.example.TibiaTools.domain.model.BoostableBossesData
+import com.example.TibiaTools.domain.model.CreaturesData
 import com.example.TibiaTools.domain.model.News
+import com.example.TibiaTools.domain.model.NewsResponse
+import com.example.TibiaTools.domain.model.WorldsData
+import com.example.TibiaTools.presentation.components.Loader
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
+import com.example.TibiaTools.presentation.viewmodel.ViewModelHome
+import com.example.TibiaTools.utils.RashidLocation
 import org.koin.androidx.compose.koinViewModel
+import com.example.TibiaTools.utils.RashidLocator
 import java.util.Calendar
 
 data class QuickToolItem(
     val title: String,
     val icon: ImageVector,
-    val containerColor: Color,
-    val contentColor: Color,
-    val onClick: () -> Unit
+    val route: String
 )
 
 @Composable
@@ -74,41 +79,21 @@ fun HomeScreen(
     onNewsClick: (News) -> Unit = {},
     homeViewModel: ViewModelHome = koinViewModel()
 ) {
-    val worldsState by homeViewModel.worlds.observeAsState()
-    val playersOnlineState by homeViewModel.playersOnline.observeAsState()
-    val rashidState by homeViewModel.rashidLocation.observeAsState()
-    val creatureBossState by homeViewModel.creatureBoss.observeAsState()
-    val bostedBossState by homeViewModel.bostedBoss.observeAsState()
-    val newsState by homeViewModel.news.observeAsState()
-
-    LaunchedEffect(Unit) {
-        homeViewModel.setWorlds()
-        homeViewModel.setPlayersOnline()
-        homeViewModel.setRashirLocation()
-        homeViewModel.setCreatureBoss()
-        homeViewModel.setBostedBoss()
-        homeViewModel.setNews()
-    }
-
-    val totalOnline = playersOnlineState?.playersOnline ?: worldsState?.playersOnline ?: 0
-    val totalWorlds = worldsState?.regularWorlds?.size ?: 0
-    val rashidCity = rashidState ?: "Carlin"
-    val boostedCreatureName = creatureBossState?.boosted?.name ?: "Dragon"
-    val boostedCreatureImage = creatureBossState?.boosted?.image_url ?: "https://static.tibia.com/images/library/dragon.gif"
-    val boostedBossName = bostedBossState?.boosted?.name ?: "Ferumbras"
-    val boostedBossImage = bostedBossState?.boosted?.image_url ?: "https://static.tibia.com/images/library/ferumbras.gif"
-    val newsList = newsState?.news ?: emptyList()
+    val worldsState by homeViewModel.worlds.collectAsStateWithLifecycle()
+    val playersOnlineState by homeViewModel.playersOnline.collectAsStateWithLifecycle()
+    val rashidState by homeViewModel.rashid.collectAsStateWithLifecycle()
+    val creatureBossState by homeViewModel.creatureBoss.collectAsStateWithLifecycle()
+    val boostedBossState by homeViewModel.boostedBoss.collectAsStateWithLifecycle()
+    val newsState by homeViewModel.news.collectAsStateWithLifecycle()
 
     HomeContent(
         modifier = modifier,
-        totalOnline = totalOnline,
-        totalWorlds = totalWorlds,
-        rashidCity = rashidCity,
-        boostedCreatureName = boostedCreatureName,
-        boostedCreatureImage = boostedCreatureImage,
-        boostedBossName = boostedBossName,
-        boostedBossImage = boostedBossImage,
-        newsList = newsList,
+        worldsState = worldsState,
+        playersOnlineState = playersOnlineState,
+        rashidState = rashidState,
+        creatureBossState = creatureBossState,
+        boostedBossState = boostedBossState,
+        newsState = newsState,
         onMenuClick = onMenuClick,
         onSearchClick = onSearchClick,
         onWorldsClick = onWorldsClick,
@@ -117,19 +102,16 @@ fun HomeScreen(
     )
 }
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeContent(
     modifier: Modifier = Modifier,
-    totalOnline: Int,
-    totalWorlds: Int,
-    rashidCity: String,
-    boostedCreatureName: String,
-    boostedCreatureImage: String,
-    boostedBossName: String,
-    boostedBossImage: String,
-    newsList: List<News>,
+    worldsState: ViewModelHome.UIState<WorldsData>,
+    playersOnlineState: ViewModelHome.UIState<WorldsData>,
+    rashidState: ViewModelHome.UIState<RashidLocation>,
+    creatureBossState: ViewModelHome.UIState<CreaturesData>,
+    boostedBossState: ViewModelHome.UIState<BoostableBossesData>,
+    newsState: ViewModelHome.UIState<NewsResponse>,
     onMenuClick: () -> Unit = {},
     onSearchClick: () -> Unit = {},
     onWorldsClick: () -> Unit = {},
@@ -150,16 +132,55 @@ fun HomeContent(
         ) {
             // 1. Hero Card - Players Online
             item {
-                PlayersOnlineHeroCard(
-                    totalOnline = totalOnline,
-                    totalWorlds = totalWorlds,
-                    onWorldsClick = onWorldsClick
-                )
+                when (playersOnlineState) {
+                    is ViewModelHome.UIState.Loader -> {
+                        Box(modifier = Modifier.fillMaxWidth().height(140.dp), contentAlignment = Alignment.Center) {
+                            Loader()
+                        }
+                    }
+                    is ViewModelHome.UIState.Success -> {
+                        val data = (playersOnlineState as ViewModelHome.UIState.Success<WorldsData>).data
+                        PlayersOnlineHeroCard(
+                            totalOnline = data.playersOnline,
+                            totalWorlds = data.regularWorlds.size,
+                            onWorldsClick = onWorldsClick
+                        )
+                    }
+                    else -> {
+                        PlayersOnlineHeroCard(
+                            totalOnline = 0,
+                            totalWorlds = 0,
+                            onWorldsClick = onWorldsClick
+                        )
+                    }
+                }
             }
 
             // 2. Rashid Today Card
             item {
-                RashidTodayCard(city = rashidCity)
+                when (rashidState) {
+                    is ViewModelHome.UIState.Loader -> {
+                        Box(modifier = Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
+                            Loader()
+                        }
+                    }
+                    is ViewModelHome.UIState.Success -> {
+                        val rashidLoc = (rashidState as ViewModelHome.UIState.Success<RashidLocation>).data
+                        RashidTodayCard(
+                            city = rashidLoc.city,
+                            tavern = rashidLoc.tavern,
+                            imageUrl = rashidLoc.imageUrl
+                        )
+                    }
+                    else -> {
+                        val rashidLoc = RashidLocator.getCurrentRashidLocation()
+                        RashidTodayCard(
+                            city = rashidLoc.city,
+                            tavern = rashidLoc.tavern,
+                            imageUrl = rashidLoc.imageUrl
+                        )
+                    }
+                }
             }
 
             // 3. Boosted Creature & Boss Section (2 Columns)
@@ -168,20 +189,63 @@ fun HomeContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    BoostedCard(
-                        category = "BOOSTED CREATURE",
-                        name = boostedCreatureName,
-                        imageUrl = boostedCreatureImage,
-                        categoryColor = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    BoostedCard(
-                        category = "BOOSTED BOSS",
-                        name = boostedBossName,
-                        imageUrl = boostedBossImage,
-                        categoryColor = MaterialTheme.colorScheme.tertiary,
-                        modifier = Modifier.weight(1f)
-                    )
+                    Box(modifier = Modifier.weight(1f)) {
+                        when (creatureBossState) {
+                            is ViewModelHome.UIState.Loader -> {
+                                Box(modifier = Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
+                                    Loader()
+                                }
+                            }
+                            is ViewModelHome.UIState.Success -> {
+                                val creature = (creatureBossState as ViewModelHome.UIState.Success<CreaturesData>).data.boosted
+                                BoostedCard(
+                                    category = "BOOSTED CREATURE",
+                                    name = creature?.name ?: "Dragon",
+                                    imageUrl = creature?.image_url ?: "https://static.tibia.com/images/library/dragon.gif",
+                                    categoryColor = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            else -> {
+                                BoostedCard(
+                                    category = "BOOSTED CREATURE",
+                                    name = "Dragon",
+                                    imageUrl = "https://static.tibia.com/images/library/dragon.gif",
+                                    categoryColor = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+
+                    Box(modifier = Modifier.weight(1f)) {
+                        when (boostedBossState) {
+                            is ViewModelHome.UIState.Loader -> {
+                                Box(modifier = Modifier.fillMaxWidth().height(160.dp), contentAlignment = Alignment.Center) {
+                                    Loader()
+                                }
+                            }
+                            is ViewModelHome.UIState.Success -> {
+                                val boss = (boostedBossState as ViewModelHome.UIState.Success<BoostableBossesData>).data.boosted
+                                BoostedCard(
+                                    category = "BOOSTED BOSS",
+                                    name = boss?.name ?: "Ferumbras",
+                                    imageUrl = boss?.image_url ?: "https://static.tibia.com/images/library/ferumbras.gif",
+                                    categoryColor = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                            else -> {
+                                BoostedCard(
+                                    category = "BOOSTED BOSS",
+                                    name = "Ferumbras",
+                                    imageUrl = "https://static.tibia.com/images/library/ferumbras.gif",
+                                    categoryColor = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -192,18 +256,44 @@ fun HomeContent(
 
             // 5. Latest News Section Header
             item {
-                Text(
-                    text = "Latest news",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Latest news",
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                    Icon(
+                        imageVector = Icons.Default.Campaign,
+                        contentDescription = "News",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
 
-            // News Items
-            items(newsList.ifEmpty { sampleNewsList }) { newsItem ->
-                NewsCard(news = newsItem, onClick = { onNewsClick(newsItem) })
+            // 6. News List
+            when (newsState) {
+                is ViewModelHome.UIState.Loader -> {
+                    item {
+                        Box(modifier = Modifier.fillMaxWidth().height(150.dp), contentAlignment = Alignment.Center) {
+                            Loader()
+                        }
+                    }
+                }
+                is ViewModelHome.UIState.Success -> {
+                    val newsList = (newsState as ViewModelHome.UIState.Success<NewsResponse>).data.news ?: emptyList()
+                    items(newsList) { newsItem ->
+                        NewsCard(
+                            news = newsItem,
+                            onClick = { onNewsClick(newsItem) }
+                        )
+                    }
+                }
+                else -> {}
             }
         }
     }
@@ -213,135 +303,76 @@ fun HomeContent(
 fun PlayersOnlineHeroCard(
     totalOnline: Int,
     totalWorlds: Int,
-    onWorldsClick: () -> Unit
+    onWorldsClick: () -> Unit = {}
 ) {
     Card(
-        shape = RoundedCornerShape(32.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimary
+            containerColor = MaterialTheme.colorScheme.primaryContainer
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(32.dp))
-            .clickable { onWorldsClick() }
+            .clickable(onClick = onWorldsClick)
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .offset(x = 36.dp, y = (-40).dp)
-                    .size(170.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
-                        shape = CircleShape
-                    )
-            )
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .offset(x = (-40).dp, y = 50.dp)
-                    .size(90.dp)
-                    .background(
-                        color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.20f),
-                        shape = CircleShape
-                    )
-            )
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 22.dp, vertical = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .background(Color(0xFF5BD68A), CircleShape)
+                Icon(
+                    imageVector = Icons.Default.Public,
+                    contentDescription = "Players Online",
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp)
+                )
+                Text(
+                    text = "PLAYERS ONLINE",
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                )
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Bottom
+            ) {
+                Column {
+                    Text(
+                        text = String.format("%,d", if (totalOnline > 0) totalOnline else 17445),
+                        style = MaterialTheme.typography.displayMediumEmphasized.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 32.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                     Text(
-                        text = "PLAYERS ONLINE",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = 1.sp,
-                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                        text = "Across $totalWorlds game worlds",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f)
                     )
                 }
 
-                Text(
-                    text = String.format("%,d", if (totalOnline > 0) totalOnline else 17445),
-                    style = MaterialTheme.typography.displayMedium,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    letterSpacing = (-1).sp
-                )
-
-                Row(
-                    modifier = Modifier.padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
                 ) {
-                    Box(
+                    Icon(
+                        imageVector = Icons.Default.Group,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.inverseOnSurface)
-                            .clickable { onWorldsClick() }
-                            .padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Public,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                            Text(
-                                text = "${if (totalWorlds > 0) totalWorlds else 96} worlds",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .height(28.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.inverseOnSurface)
-                            .padding(horizontal = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Refresh,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                            Text(
-                                text = "Server save in ${getServerSaveTime()}",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
-                    }
+                            .padding(10.dp)
+                            .size(24.dp)
+                    )
                 }
             }
         }
@@ -349,7 +380,11 @@ fun PlayersOnlineHeroCard(
 }
 
 @Composable
-fun RashidTodayCard(city: String) {
+fun RashidTodayCard(
+    city: String,
+    tavern: String = "",
+    imageUrl: String = "https://static.wikia.nocookie.net/tibia/images/f/f5/Rashid.gif/revision/latest?cb=20101109180920&path-prefix=es"
+) {
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
@@ -366,16 +401,16 @@ fun RashidTodayCard(city: String) {
         ) {
             Box(
                 modifier = Modifier
-                    .size(48.dp)
+                    .size(56.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.tertiary),
+                    .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.4f)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Storefront,
+                AsyncImage(
+                    model = imageUrl,
                     contentDescription = "Rashid",
-                    tint = MaterialTheme.colorScheme.onTertiary,
-                    modifier = Modifier.size(26.dp)
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(46.dp)
                 )
             }
 
@@ -391,6 +426,15 @@ fun RashidTodayCard(city: String) {
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onTertiaryContainer
                 )
+                if (tavern.isNotBlank()) {
+                    Text(
+                        text = tavern,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.7f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
 
             Text(
@@ -413,7 +457,7 @@ fun BoostedCard(
     Card(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         modifier = modifier
     ) {
@@ -422,36 +466,37 @@ fun BoostedCard(
                 .fillMaxWidth()
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = category,
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = categoryColor,
-                letterSpacing = 0.5.sp
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 0.5.sp
+                ),
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
             )
 
             Box(
                 modifier = Modifier
-                    .size(80.dp)
+                    .size(64.dp)
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.background),
+                    .background(categoryColor.copy(alpha = 0.2f)),
                 contentAlignment = Alignment.Center
             ) {
                 AsyncImage(
                     model = imageUrl,
                     contentDescription = name,
                     contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(56.dp)
+                    modifier = Modifier.size(48.dp)
                 )
             }
 
             Text(
                 text = name,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -460,58 +505,55 @@ fun BoostedCard(
 }
 
 @Composable
-fun QuickToolsSection(onToolClick: (String) -> Unit) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
+fun QuickToolsSection(onToolClick: (String) -> Unit = {}) {
+    val tools = listOf(
+        QuickToolItem("Exp Share", Icons.Default.Group, "exp_share"),
+        QuickToolItem("Blessing", Icons.Default.Star, "blessing"),
+        QuickToolItem("Stamina", Icons.Default.Schedule, "stamina")
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = "Quick tools",
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(horizontal = 4.dp)
+            color = MaterialTheme.colorScheme.onBackground
         )
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            val tools = listOf(
-                QuickToolItem("Exp share", Icons.Default.Group, MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer) { onToolClick("exp") },
-                QuickToolItem("Stamina", Icons.Default.Schedule, MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer) { onToolClick("stamina") },
-                QuickToolItem("Blessings", Icons.Default.Star, MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer) { onToolClick("bless") },
-                QuickToolItem("Map", Icons.Default.Map, MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.colorScheme.onSurfaceVariant) { onToolClick("map") }
-            )
-
             tools.forEach { tool ->
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    ),
                     modifier = Modifier
                         .weight(1f)
-                        .clickable { tool.onClick() }
+                        .clickable { onToolClick(tool.route) }
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(RoundedCornerShape(18.dp))
-                            .background(tool.containerColor),
-                        contentAlignment = Alignment.Center
+                            .padding(12.dp)
+                            .fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Icon(
                             imageVector = tool.icon,
                             contentDescription = tool.title,
-                            tint = tool.contentColor,
-                            modifier = Modifier.size(26.dp)
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = tool.title,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
-                    Text(
-                        text = tool.title,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
                 }
             }
         }
@@ -519,106 +561,95 @@ fun QuickToolsSection(onToolClick: (String) -> Unit) {
 }
 
 @Composable
-fun NewsCard(
-    news: News,
-    onClick: () -> Unit
-) {
+fun NewsCard(news: News, onClick: () -> Unit = {}) {
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() }
+            .clickable(onClick = onClick)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-                contentAlignment = Alignment.Center
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Default.Campaign,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(20.dp)
+                Text(
+                    text = news.category ?: "General",
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = news.date ?: "",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                 )
             }
 
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "${news.category ?: "News"} · ${news.date ?: ""}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
-                )
-                Text(
-                    text = news.news ?: "",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
+            Text(
+                text = news.news ?: "",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
 
-private fun getServerSaveTime(): String {
-    val cal = Calendar.getInstance()
-    val hour = cal.get(Calendar.HOUR_OF_DAY)
-    val minute = cal.get(Calendar.MINUTE)
-    val targetHour = 10
-    var hoursLeft = targetHour - hour
-    var minutesLeft = 0 - minute
-    if (minutesLeft < 0) {
-        minutesLeft += 60
-        hoursLeft -= 1
-    }
-    if (hoursLeft < 0) {
-        hoursLeft += 24
-    }
-    return "${hoursLeft}h ${minutesLeft}m"
-}
-
-private fun getTodayDayName(): String {
-    val cal = Calendar.getInstance()
-    return when (cal.get(Calendar.DAY_OF_WEEK)) {
-        Calendar.SUNDAY -> "Sunday"
-        Calendar.MONDAY -> "Monday"
-        Calendar.TUESDAY -> "Tuesday"
-        Calendar.WEDNESDAY -> "Wednesday"
-        Calendar.THURSDAY -> "Thursday"
-        Calendar.FRIDAY -> "Friday"
-        Calendar.SATURDAY -> "Saturday"
+fun getTodayDayName(): String {
+    val calendar = Calendar.getInstance()
+    val day = calendar.get(Calendar.DAY_OF_WEEK)
+    return when (day) {
+        Calendar.SUNDAY -> "Sun"
+        Calendar.MONDAY -> "Mon"
+        Calendar.TUESDAY -> "Tue"
+        Calendar.WEDNESDAY -> "Wed"
+        Calendar.THURSDAY -> "Thu"
+        Calendar.FRIDAY -> "Fri"
+        Calendar.SATURDAY -> "Sat"
         else -> ""
     }
 }
 
-private val sampleNewsList = listOf(
-    News(id = "1", date = "2024-03-01", news = "Winterlight Solstice is coming to Tibia!", category = "community", type = "news"),
-    News(id = "2", date = "2024-03-02", news = "Extended Double XP and Skill Event announced.", category = "community", type = "news"),
-    News(id = "3", date = "2024-03-03", news = "New Server Save times and maintenance window update.", category = "technical", type = "news")
-)
-
-
-@Preview(showBackground = true)
+@Preview(name = "Home Light Preview", showBackground = true)
 @Composable
 fun HomeScreenPreview() {
     TibiaToolsTheme(darkTheme = false) {
-        PlayersOnlineHeroCard(
-            totalOnline = 17445,
-            totalWorlds = 96,
-            onWorldsClick = {}
+        HomeContent(
+            modifier = Modifier.fillMaxSize(),
+            worldsState = ViewModelHome.UIState.Success(WorldsData(playersOnline = 18200)),
+            playersOnlineState = ViewModelHome.UIState.Success(WorldsData(playersOnline = 18200)),
+            rashidState = ViewModelHome.UIState.Success(RashidLocation("Edron", "Mirabell's Tavern")),
+            creatureBossState = ViewModelHome.UIState.Success(CreaturesData()),
+            boostedBossState = ViewModelHome.UIState.Success(BoostableBossesData()),
+            newsState = ViewModelHome.UIState.Success(NewsResponse(news = emptyList()))
+        )
+    }
+}
+
+@Preview(name = "Home Dark Preview", showBackground = true, backgroundColor = 0xFF121212)
+@Composable
+fun HomeScreenDarkPreview() {
+    TibiaToolsTheme(darkTheme = false) {
+        HomeContent(
+            modifier = Modifier.fillMaxSize(),
+            worldsState = ViewModelHome.UIState.Success(WorldsData(playersOnline = 18200)),
+            playersOnlineState = ViewModelHome.UIState.Success(WorldsData(playersOnline = 18200)),
+            rashidState = ViewModelHome.UIState.Success(RashidLocation("Edron", "Mirabell's Tavern")),
+            creatureBossState = ViewModelHome.UIState.Success(CreaturesData()),
+            boostedBossState = ViewModelHome.UIState.Success(BoostableBossesData()),
+            newsState = ViewModelHome.UIState.Success(NewsResponse(news = emptyList()))
         )
     }
 }
