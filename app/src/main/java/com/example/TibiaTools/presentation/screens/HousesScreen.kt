@@ -27,6 +27,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +47,6 @@ import com.example.TibiaTools.presentation.components.Loader
 import com.example.TibiaTools.presentation.components.RounderCardListContent
 import com.example.TibiaTools.presentation.components.SingleChipSelector
 import com.example.TibiaTools.presentation.theme.TibiaToolsTheme
-import com.example.TibiaTools.presentation.viewmodel.ViewModelGuilds
 import com.example.TibiaTools.presentation.viewmodel.ViewModelHouses
 import com.example.TibiaTools.utils.RawResourceReader
 import com.example.TibiaTools.utils.ex.toShortMoneyFormater
@@ -56,7 +58,7 @@ import org.koin.androidx.compose.koinViewModel
 fun HousesScreen(
     modifier: Modifier = Modifier,
     viewmodel: ViewModelHouses = koinViewModel(),
-    onSelectHouse: (houseid: Int) -> Unit = {}
+    onSelectHouse: (house: HouseListItem, world:String) -> Unit = {_,_->}
 ){
     val context = LocalContext.current
     val worlds = viewmodel.worlds.collectAsStateWithLifecycle()
@@ -64,19 +66,31 @@ fun HousesScreen(
 
     val towns = RawResourceReader.readLines(context.resources.openRawResource(R.raw.data))
 
+    val worldsState = rememberSaveable { mutableStateOf("") }
+    val townsState = remember { mutableStateOf("") }
+
     HousesScreen(
         modifier = modifier,
         worlds = worlds.value,
         houses = houses.value,
         towns = towns,
         onSelectHouse = {
-            onSelectHouse(it.houseId)
+            Log.i("HousesScreen", "Selected house: ${it.name} in world: ${worldsState.value}")
+            onSelectHouse(it, worldsState.value)
         },
         onSelectWorld = {
             viewmodel.setWorlds(it.text)
+            worldsState.value = it.text
         },
         onSelectTown = {
             viewmodel.setTown(it)
+            townsState.value = it
+        },
+        onRetry = {
+            if (worldsState.value.isNotEmpty() && townsState.value.isNotEmpty()) {
+                viewmodel.setWorlds(worldsState.value)
+                viewmodel.setTown(townsState.value)
+            }
         }
     )
 }
@@ -89,7 +103,8 @@ fun HousesScreen(
     towns: List<String> = emptyList(),
     onSelectWorld: (world:  FilterData) -> Unit = {},
     onSelectHouse: (house: HouseListItem) -> Unit = {},
-    onSelectTown: (town: String) -> Unit = {}
+    onSelectTown: (town: String) -> Unit = {},
+    onRetry: () -> Unit = {}
 ){
     val context = LocalContext.current
     Scaffold(
@@ -165,7 +180,7 @@ fun HousesScreen(
                 is ViewModelHouses.UIHouses.Error -> {
                     item {
                         ErrorMessage(
-                            onRetry = { }
+                            onRetry = onRetry
                         )
                     }
                 }

@@ -18,7 +18,11 @@ data class HousesResponseDto(
 data class HouseInformationResponseDto(
     @SerializedName("house")
     @SerialName("house")
-    val house: HouseDetailDto? = null
+    val house: HouseDetailDto? = null,
+
+    @SerializedName("information")
+    @SerialName("information")
+    val information: InformationDto? = null
 )
 
 @Keep
@@ -78,7 +82,11 @@ data class HouseDetailDto(
 
     @SerializedName("status")
     @SerialName("status")
-    val status: HouseStatusDto? = null
+    val status: HouseStatusDto? = null,
+
+    @SerializedName("rental")
+    @SerialName("rental")
+    val rental: HouseRentalDto? = null
 )
 
 @Keep

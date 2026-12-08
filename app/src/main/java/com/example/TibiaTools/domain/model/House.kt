@@ -5,7 +5,8 @@ data class HousesResponse(
 )
 
 data class HouseInformationResponse(
-    val house: HouseDetail? = null
+    val house: HouseDetail? = null,
+    val information: InformationInfo? = null
 )
 
 data class HousesData(
@@ -24,7 +25,8 @@ data class HouseDetail(
     val beds: Int = 0,
     val size: Int = 0,
     val rent: Int = 0,
-    val status: HouseStatus? = null
+    val status: HouseStatus? = null,
+    val rental: HouseRental? = null
 )
 
 data class HouseListItem(
