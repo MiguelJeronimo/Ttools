@@ -46,6 +46,7 @@ import com.example.TibiaTools.presentation.components.MainDrawerMenu
 import com.example.TibiaTools.presentation.routes.AppRoute
 import com.example.TibiaTools.presentation.routes.HomeRoutes
 import com.example.TibiaTools.presentation.routes.Options
+import com.example.TibiaTools.presentation.screens.AboutScreen
 import com.example.TibiaTools.presentation.screens.CreatureProfileScreen
 import com.example.TibiaTools.presentation.screens.GuildProfile
 import com.example.TibiaTools.presentation.screens.GuildsScreen
@@ -56,7 +57,9 @@ import com.example.TibiaTools.presentation.screens.HousesScreen
 import com.example.TibiaTools.presentation.screens.LibraryScreen
 import com.example.TibiaTools.presentation.screens.SearchPlayerScreen
 import com.example.TibiaTools.presentation.screens.SpellProfileScreen
+import com.example.TibiaTools.presentation.screens.TibiaMapsScreen
 import com.example.TibiaTools.presentation.screens.ToolsScreen
+import com.example.TibiaTools.presentation.screens.WorldsScreen
 import com.example.TibiaTools.utils.ex.back
 import com.example.TibiaTools.utils.ex.navigateTo
 import kotlinx.coroutines.launch
@@ -84,17 +87,18 @@ fun MainScreen() {
 
     MainDrawerMenu(
         drawerState = drawerState,
+        gesturesEnabled = isVisibleBottonBar,
         onBlessClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 3, showBottomBar = false))
         },
         onSharedExperienceClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 1, showBottomBar = false))
         },
         onStaminaClick = {
             scope.launch { drawerState.close() }
-            backStack.navigateTo(HomeRoutes.Tools(showBottomBar = false))
+            backStack.navigateTo(HomeRoutes.Tools(selectedToolId = 2, showBottomBar = false))
         },
         onPlayerClick = {
             scope.launch { drawerState.close() }
@@ -111,6 +115,26 @@ fun MainScreen() {
         onHousesClick = {
             scope.launch { drawerState.close() }
             backStack.navigateTo(HomeRoutes.Houses(showBottomBar = false))
+        },
+        onWorldsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
+        },
+        onCreaturesClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Library(selectedTab = "CREATURES", showBottomBar = false))
+        },
+        onSpellsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.Library(selectedTab = "SPELLS", showBottomBar = false))
+        },
+        onMapsClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.TibiaMaps(showBottomBar = false))
+        },
+        onAboutClick = {
+            scope.launch { drawerState.close() }
+            backStack.navigateTo(HomeRoutes.About(showBottomBar = false))
         }
     ) {
         Scaffold(
@@ -205,9 +229,17 @@ fun MainScreen() {
                                 modifier = Modifier.fillMaxSize(),
                                 onMenuClick = { },
                                 onSearchClick = { },
-                                onWorldsClick = { },
+                                onWorldsClick = {
+                                    backStack.navigateTo(HomeRoutes.Worlds(showBottomBar = false))
+                                },
                                 onToolClick = { tool ->
-                                    backStack.navigateTo(HomeRoutes.Tools())
+                                    val selectedToolId = when (tool) {
+                                        "exp_share" -> 1
+                                        "stamina" -> 2
+                                        "blessing" -> 3
+                                        else -> 1
+                                    }
+                                    backStack.navigateTo(HomeRoutes.Tools(selectedToolId = selectedToolId, showBottomBar = false))
                                 },
                                 onNewsClick = { }
                             )
@@ -215,6 +247,7 @@ fun MainScreen() {
                         is HomeRoutes.Tools -> NavEntry(keyScreen) {
                             ToolsScreen(
                                 modifier = Modifier.fillMaxSize(),
+                                selectedToolId = keyScreen.selectedToolId,
                                 onBackClick = { backStack.back() }
                             )
                         }
@@ -238,11 +271,11 @@ fun MainScreen() {
                                 modifier = Modifier
                                     .fillMaxSize()
                                     .padding(horizontal = 16.dp),
+                                initialTabName = keyScreen.selectedTab,
                                 onSpell = {
                                     backStack.navigateTo(HomeRoutes.SpellProfile(spellId = it))
                                 },
                                 onCreature = {
-                                    backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                     backStack.navigateTo(HomeRoutes.CreatureProfile(name = it))
                                 }
                             )
@@ -309,6 +342,26 @@ fun MainScreen() {
                                     .padding(horizontal = 16.dp),
                                 world =  keyScreen.world,
                                 houseId = keyScreen.houseId.toString(),
+                                onCharacterClick = { characterName ->
+                                    backStack.navigateTo(HomeRoutes.Players(characterName = characterName, showBottomBar = false))
+                                }
+                            )
+                        }
+                        is HomeRoutes.About -> NavEntry(keyScreen) {
+                            AboutScreen(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(horizontal = 16.dp)
+                            )
+                        }
+                        is HomeRoutes.TibiaMaps -> NavEntry(keyScreen) {
+                            TibiaMapsScreen(
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        is HomeRoutes.Worlds -> NavEntry(keyScreen) {
+                            WorldsScreen(
+                                modifier = Modifier.fillMaxSize()
                             )
                         }
                         else -> error("Unknown screen: $keyScreen")

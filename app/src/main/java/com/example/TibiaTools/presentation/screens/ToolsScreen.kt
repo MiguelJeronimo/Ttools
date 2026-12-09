@@ -24,6 +24,7 @@ import com.example.TibiaTools.presentation.screens.tools.StaminaScreen
 @Composable
 fun ToolsScreen(
     modifier: Modifier = Modifier,
+    selectedToolId: Int = 1,
     onBackClick: () -> Unit = {}
 ){
     val sectionOptions = listOf(
@@ -51,7 +52,8 @@ fun ToolsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
-                options = sectionOptions
+                options = sectionOptions,
+                initialOptionId = selectedToolId
             ) { option ->
                 when (option.id) {
                     1 -> SharedExperiencesScreen(modifier = Modifier.fillMaxWidth())

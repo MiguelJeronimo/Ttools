@@ -26,9 +26,12 @@ data class SectionOption(
 fun ButtonSection(
     modifier: Modifier = Modifier,
     options: List<SectionOption> = emptyList(),
+    initialOptionId: Int = 1,
     section: @Composable (option: SectionOption) -> Unit
 ){
-    var selectedIndex by remember { mutableIntStateOf(0) }
+    var selectedIndex by remember(initialOptionId) {
+        mutableIntStateOf(options.indexOfFirst { it.id == initialOptionId }.coerceAtLeast(0))
+    }
     Log.d("CustomSectionTAG", "Options: $options")
     Column(
         modifier = modifier,

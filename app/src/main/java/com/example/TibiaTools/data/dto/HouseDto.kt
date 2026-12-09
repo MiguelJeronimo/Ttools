@@ -82,11 +82,7 @@ data class HouseDetailDto(
 
     @SerializedName("status")
     @SerialName("status")
-    val status: HouseStatusDto? = null,
-
-    @SerializedName("rental")
-    @SerialName("rental")
-    val rental: HouseRentalDto? = null
+    val status: HouseStatusDto? = null
 )
 
 @Keep
@@ -134,7 +130,11 @@ data class HouseStatusDto(
 
     @SerializedName("original")
     @SerialName("original")
-    val original: String? = null
+    val original: String? = null,
+
+    @SerializedName("rental")
+    @SerialName("rental")
+    val rental: HouseRentalDto? = null
 )
 
 @Keep
