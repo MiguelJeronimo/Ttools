@@ -31,8 +31,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,15 +74,18 @@ fun SearchPlayerScreen(
     viewModel: ViewModelPlayers = koinViewModel()
 ){
     LaunchedEffect(characterName) {
-        characterName?.let { viewModel.searchPlayer(name = characterName) }
+        if (!characterName.isNullOrBlank()) {
+            viewModel.searchPlayer(name = characterName)
+        }
     }
-    val playerState = viewModel.player.collectAsStateWithLifecycle()
+    val playerState = viewModel.player.collectAsState()
     SearchPlayerScreen(
         modifier = modifier,
-        onSearchPlayer = { name->
+        onSearchPlayer = { name ->
             viewModel.searchPlayer(name = name)
         },
-        state = playerState.value
+        state = playerState.value,
+        characterName = characterName
     )
 }
 
@@ -89,9 +94,10 @@ fun SearchPlayerScreen(
 fun SearchPlayerScreen(
     modifier: Modifier = Modifier,
     onSearchPlayer: (String) -> Unit = {},
-    state: ViewModelPlayers.UiState
+    state: ViewModelPlayers.UiState,
+    characterName: String? = null
 ){
-    var searchText by rememberSaveable { mutableStateOf("") }
+    var searchText by remember(characterName) { mutableStateOf(characterName ?: "") }
     val isError = searchText.isNotEmpty() && searchText.length <= 1
 
     Scaffold(
@@ -101,23 +107,27 @@ fun SearchPlayerScreen(
         Column(modifier = Modifier
             .fillMaxWidth()
             .padding(innerPadding)) {
-            Spacer(modifier = Modifier.size(16.dp))
-            SearchTextField(
-                modifier = Modifier.fillMaxWidth(),
-                label = "Search player",
-                value = searchText,
-                onValueChange = { searchText = it },
-                isError = isError,
-                errorMessage = "Player name must be at least 3 characters long",
-                onSearchPlayer = onSearchPlayer,
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Default.PersonSearch,
-                        contentDescription = "Search Icon"
-                    )
-                }
-            )
-            Spacer(modifier = Modifier.size(16.dp))
+            if (characterName.isNullOrBlank()) {
+                Spacer(modifier = Modifier.size(16.dp))
+                SearchTextField(
+                    modifier = Modifier.fillMaxWidth(),
+                    label = "Search player",
+                    value = searchText,
+                    onValueChange = { searchText = it },
+                    isError = isError,
+                    errorMessage = "Player name must be at least 3 characters long",
+                    onSearchPlayer = onSearchPlayer,
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Default.PersonSearch,
+                            contentDescription = "Search Icon"
+                        )
+                    }
+                )
+                Spacer(modifier = Modifier.size(16.dp))
+            } else {
+                Spacer(modifier = Modifier.size(8.dp))
+            }
             when (state){
                 is ViewModelPlayers.UiState.Idle-> {
                     Box(

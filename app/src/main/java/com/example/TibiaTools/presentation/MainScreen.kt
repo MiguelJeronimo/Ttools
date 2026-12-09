@@ -342,6 +342,9 @@ fun MainScreen() {
                                     .padding(horizontal = 16.dp),
                                 world =  keyScreen.world,
                                 houseId = keyScreen.houseId.toString(),
+                                onCharacterClick = { characterName ->
+                                    backStack.navigateTo(HomeRoutes.Players(characterName = characterName, showBottomBar = false))
+                                }
                             )
                         }
                         is HomeRoutes.About -> NavEntry(keyScreen) {

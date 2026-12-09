@@ -1,6 +1,8 @@
 package com.example.TibiaTools.presentation.screens
 
+import android.util.Log
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -63,7 +65,8 @@ fun HouseScreen(
     modifier: Modifier = Modifier,
     world: String? = null,
     houseId: String? = null,
-    viewModel: ViewModelHouseInformation = koinViewModel()
+    viewModel: ViewModelHouseInformation = koinViewModel(),
+    onCharacterClick: (characterName: String) -> Unit = {}
 ){
     LaunchedEffect(world, houseId) {
         viewModel.setHouse(world?:"", houseId?: "")
@@ -74,7 +77,8 @@ fun HouseScreen(
         state = state.value,
         onRetry = {
             viewModel.setHouse(world?:"", houseId?: "")
-        }
+        },
+        onCharacterClick = onCharacterClick
     )
 }
 
@@ -83,7 +87,8 @@ fun HouseScreen(
 fun HouseScreen(
     modifier: Modifier = Modifier,
     state: ViewModelHouseInformation.UIStateHouse,
-    onRetry: () -> Unit = {}
+    onRetry: () -> Unit = {},
+    onCharacterClick: (characterName: String) -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier,
@@ -106,6 +111,7 @@ fun HouseScreen(
                     )
                 }
                 is ViewModelHouseInformation.UIStateHouse.Success-> {
+                    Log.i("HousesScreen", "STATE: $state")
                     val house = state.house
                     Text(
                         text = house?.name.takeIf { !it.isNullOrBlank() } ?: "Castle Shop 1",
@@ -257,93 +263,100 @@ fun HouseScreen(
                     }
 
                     // Sección del Propietario (Owner)
-                    Column(
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Text(
-                            text = "Owner",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-                        val rental = house?.rental
-                        Card(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(24.dp),
-                            colors = CardDefaults.cardColors(
-                                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
-                            )
+                    val rental = house?.rental
+                    val ownerName = rental?.owner
+                    if (ownerName != null){
+                        Column(
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Column(
+                            Text(
+                                text = "Owner",
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold
+                                ),
+                                color = MaterialTheme.colorScheme.onBackground
+                            )
+
+                            Card(
                                 modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                                    .fillMaxWidth().clickable(
+                                        onClick = {
+                                            Log.i("HousesScreen", "Rental: $rental")
+                                            onCharacterClick(ownerName)
+                                        }
+                                    ),
+                                shape = RoundedCornerShape(24.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                                )
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp)
                                 ) {
-                                    val ownerName = rental?.owner.takeIf { !it.isNullOrBlank() } ?: "Dakalistys"
-                                    Box(
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .background(
-                                                color = MaterialTheme.colorScheme.primaryContainer,
-                                                shape = CircleShape
-                                            ),
-                                        contentAlignment = Alignment.Center
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(14.dp)
                                     ) {
-                                        Text(
-                                            text = ownerName.take(1).uppercase(),
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontWeight = FontWeight.Bold
-                                            ),
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                                        Box(
+                                            modifier = Modifier
+                                                .size(48.dp)
+                                                .background(
+                                                    color = MaterialTheme.colorScheme.primaryContainer,
+                                                    shape = CircleShape
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Text(
+                                                text = ownerName.take(1).uppercase(),
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontWeight = FontWeight.Bold
+                                                ),
+                                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                            )
+                                        }
+
+                                        Column(modifier = Modifier.weight(1f)) {
+                                            Text(
+                                                text = ownerName,
+                                                style = MaterialTheme.typography.titleMedium.copy(
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 16.sp
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurface
+                                            )
+                                            Text(
+                                                text = rental.paidUntil.takeIf { !it.isNullOrBlank() } ?: "Paid until Dec 30, 2026",
+                                                style = MaterialTheme.typography.bodyMedium.copy(
+                                                    fontSize = 13.sp
+                                                ),
+                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+                                            )
+                                        }
+
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                            contentDescription = "Owner Info",
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
 
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = ownerName,
-                                            style = MaterialTheme.typography.titleMedium.copy(
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 16.sp
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                        Text(
-                                            text = rental?.paidUntil.takeIf { !it.isNullOrBlank() } ?: "Paid until Dec 30, 2026",
-                                            style = MaterialTheme.typography.bodyMedium.copy(
-                                                fontSize = 13.sp
-                                            ),
-                                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                                        )
-                                    }
+                                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
 
-                                    Icon(
-                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                        contentDescription = "Owner Info",
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    Text(
+                                        text = if (house.status?.isRented == true) "This house is currently rented." else "This house is currently available.",
+                                        style = MaterialTheme.typography.bodyMedium.copy(
+                                            fontSize = 13.sp
+                                        ),
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
                                     )
                                 }
-
-                                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
-
-                                Text(
-                                    text = if (house?.status?.isRented == true) "This house is currently rented." else "This house is currently available.",
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontSize = 13.sp
-                                    ),
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
-                                )
                             }
                         }
                     }
-
                     Spacer(modifier = Modifier.height(24.dp))
                 }
             }

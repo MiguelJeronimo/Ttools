@@ -41,7 +41,7 @@ fun HouseDetailDto.toDomain(): HouseDetail = HouseDetail(
     size = size,
     rent = rent,
     status = status?.toDomain(),
-    rental = rental?.toDomain()
+    rental = status?.rental?.toDomain()
 )
 
 fun HouseListItemDto.toDomain(): HouseListItem = HouseListItem(
