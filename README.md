@@ -4,6 +4,14 @@
 
 ---
 
+## 📡 Data Source & API
+
+TibiaTools is proudly powered by the **TibiaData API** ([tibiadata.com](https://tibiadata.com/)), which provides reliable, real-time data for Tibia characters, worlds, guilds, houses, highscores, creatures, spells, and news. 
+- **API Website**: [tibiadata.com](https://tibiadata.com/)
+- **GitHub Organization**: [github.com/TibiaData](https://github.com/TibiaData)
+
+---
+
 ## 🚀 Key Features (v3.0.0)
 
 - **🌍 Game Worlds (`WorldsScreen`)**: Real-time status, player online counts, load progress bars, BattlEye protection status, and filtering by PvP type and name/region.
@@ -63,4 +71,4 @@ com.example.TibiaTools/
 
 ---
 
-✨ *Tibia is a trademark of CipSoft GmbH. This app is a fan-made companion tool.*
+✨ *Tibia is a trademark of CipSoft GmbH. This app is a fan-made companion tool powered by the TibiaData API.*
